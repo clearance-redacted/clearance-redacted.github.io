@@ -4,6 +4,7 @@ import { tr } from '../../engine/i18n.js';
 import { ARCHIVE_LIMIT } from '../storage.js';
 import { loadArchive, loadEndings, loadRoles, loadAnomalies, clearRecords } from '../records.js';
 import { topbar } from './common.js';
+import { feedbackLink } from '../feedback.js';
 import { roleName, tenureLabel, creditLine, personName, blackout } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -110,6 +111,7 @@ export function renderCredits(app) {
   const wiki = content.sources.WIKI_SOURCE;
   /** @param {string} href @param {string} text */
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  const feedback = feedbackLink(app, t('feedback.send'), null, 'credits');
   return h(
     'div',
     null,
@@ -134,6 +136,13 @@ export function renderCredits(app) {
       h('p', null, t('credits.unofficial')),
       h('p', null, t('credits.images')),
       h('p', { class: 'small muted' }, t('credits.privacy')),
+      ...(feedback
+        ? [
+            h('h3', { class: 'section-title' }, t('credits.feedback')),
+            h('p', null, t('feedback.note'), ' ', feedback),
+            h('p', { class: 'small muted' }, t('credits.feedbackPrivacy')),
+          ]
+        : []),
     ),
   );
 }

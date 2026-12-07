@@ -153,6 +153,9 @@ export const STRINGS = {
   'dossier.new': { ko: '새 파일', en: 'New file' },
   'dossier.same': { ko: '같은 파일 다시', en: 'Replay this file' },
   'dossier.archive': { ko: '보관소', en: 'Archive' },
+  'feedback.send': { ko: '의견 보내기', en: 'Send feedback' },
+  'feedback.run': { ko: '이 파일에 대한 의견 보내기', en: 'Send feedback on this file' },
+  'feedback.note': { ko: '소감, 버그, 어색한 문장은 익명 설문지로 받음.', en: 'Thoughts, bugs and awkward wording are welcome through an anonymous form.' },
   'share.line1': { ko: '보안 등급: [편집됨] — 파일 {seed}', en: 'Clearance Level: [REDACTED] — File {seed}' },
   'share.line2': { ko: '{id} · {role} (1/{n}) · 근속 {tenure}', en: '{id} · {role} (1 in {n}) · Tenure {tenure}' },
   'share.line3': { ko: '종결: {ending} ({code})', en: 'Closed: {ending} ({code})' },
@@ -199,6 +202,11 @@ export const STRINGS = {
   'credits.images': {
     ko: 'SCP 위키의 이미지, SCP 재단 로고, SCP-173의 옛 이미지(카토 이즈미 "Untitled 2004", CC 라이선스 아님)를 쓰지 않음. 모든 그래픽은 직접 만든 것임.',
     en: 'No images from the SCP Wiki, no SCP Foundation logo, and not the former image of SCP-173 (Izumi Kato, "Untitled 2004", not under Creative Commons) are used. All graphics are original.',
+  },
+  'credits.feedback': { ko: '의견', en: 'Feedback' },
+  'credits.feedbackPrivacy': {
+    ko: '"의견 보내기"를 누르면 Google 설문지가 새 창으로 열림. 인사 기록에서 열면 파일 번호·신분·엔딩·언어가 미리 채워지며, 보내기 전에 지울 수 있음.',
+    en: '"Send feedback" opens a Google Form in a new tab. When opened from a personnel file, the form is pre-filled with the file number, role, ending and language, which can be deleted before sending.',
   },
   'credits.privacy': {
     ko: '외부 서버로 아무것도 보내지 않음. 기록은 이 브라우저의 저장소에만 남음.',

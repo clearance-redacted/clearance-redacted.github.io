@@ -4,6 +4,7 @@ import { tr } from '../../engine/i18n.js';
 import { makeSeed } from '../../engine/rng.js';
 import { rarityOfRun, rarityTier } from '../../engine/setup.js';
 import { topbar } from './common.js';
+import { feedbackLink } from '../feedback.js';
 import {
   personName, nationalityName, codenameOf, roleName, backgroundName, ageLabel, tenureLabel, causeLabel,
   entryTexts, timeLabel, statLabel, sourceShort, formatOdds, shareText, creditLine,
@@ -116,6 +117,8 @@ export function renderDossier(app, params) {
     }
   }
 
+  const feedback = feedbackLink(app, t('feedback.run'), s, 'dossier');
+
   return h(
     'div',
     null,
@@ -158,6 +161,7 @@ export function renderDossier(app, params) {
       h('button', { class: 'btn', type: 'button', 'data-testid': 'same', onclick: () => app.go({ name: 'assign', seed: s.seed, forceRole: s.forced ? s.roleId : null, forceAnomaly: s.forced && isScp ? (real ? (real.a ? real.id : null) : 'original') : null }) }, t('dossier.same')),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => app.go({ name: 'archive' }) }, t('dossier.archive')),
     ),
+    feedback ? h('p', { class: 'small feedback-line' }, feedback) : null,
     shareBox,
   );
 }

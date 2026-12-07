@@ -6,6 +6,7 @@ import { createRun, rarityOfRun, rarityTier } from '../../engine/setup.js';
 import { roleOf } from '../../engine/conditions.js';
 import { loadEndings, loadRoles, loadCurrent, clearCurrent, newSaveId } from '../records.js';
 import { topbar, statMeters } from './common.js';
+import { feedbackLink } from '../feedback.js';
 import { personName, nationalityName, codenameOf, roleName, backgroundName, ageLabel, formatOdds, abilityOf, anomalyFacts, realAnomaly, sourceShort, runSummary } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -128,8 +129,18 @@ export function renderTitle(app) {
       ),
       h('p', { class: 'notice' }, app.t('title.rating')),
       h('p', { class: 'notice', 'data-testid': 'fan-notice' }, app.t('game.fan')),
+      feedbackLine(app),
     ),
   );
+}
+
+/**
+ * 표지 맨 아래 의견 안내. 설문지가 설정되지 않았으면 그리지 않는다.
+ * @param {App} app
+ */
+function feedbackLine(app) {
+  const link = feedbackLink(app, app.t('feedback.send'), null, 'title');
+  return link ? h('p', { class: 'notice feedback-line' }, app.t('feedback.note'), ' ', link) : null;
 }
 
 /**

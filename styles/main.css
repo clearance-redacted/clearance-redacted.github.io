@@ -248,3 +248,7 @@ a { color: var(--accent-2); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* 의견 보내기 링크 */
+.feedback-line { text-align: center; margin-top: 14px; }
+.feedback-link { white-space: nowrap; text-underline-offset: 3px; }
