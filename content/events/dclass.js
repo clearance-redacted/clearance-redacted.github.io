@@ -301,16 +301,16 @@ export const EVENTS = [
         { p: 100, text: { ko: '호송원이 서류 작성 후 다른 경로를 택함. 오 분 늦음.', en: 'The escort files the form and takes the mapped route. Five minutes late.' }, effects: { trust: 5, mind: 2 } } ] } ] },
   { id: 'dclass.early_release', kind: 'major', roles: ['dclass'], when: { minTurn: 14, stats: { trust: { min: 35 }, mind: { min: 20 } } }, weight: 8, once: true, sources: [],
     title: { ko: '조기 방출 심사', en: 'Early Release Review' },
-    text: { ko: '심사 위원 셋이 {id:을} 면담함. 협조 기록이 양호하다며 기억소거 후 방출을 제안함. 서약서는 한 장이며 서명란이 두 곳임.',
-            en: 'A three-person panel meets {id}. Cooperation record is “good.” Offer: amnestic treatment and release. One page, two signature lines.' },
+    text: { ko: '심사 위원 셋이 {id:을} 면담함. 협조 기록이 양호하다며 기억소거 후 방출을 제안함. 서약서는 한 장이며 서명란이 두 곳임. 위원이 서약서를 밀어 주며 “조건 변경은 심사 대상이 아님”이라 함.',
+            en: 'A three-person panel meets {id}. Cooperation record is “good.” Offer: amnestic treatment and release. One page, two signature lines. A panelist slides it across: “The terms are not under review.”' },
     choices: [
       { id: 'accept', label: { ko: '제안을 받아들인다', en: 'Accept the offer' }, outcomes: [
         { p: 85, text: { ko: '서명 후 기억소거제를 투약받음. 출구까지 걸어 나가는 기억은 남지 않음.', en: 'Sign, receive the amnestic. The walk to the exit is not remembered.' }, effects: { trust: 5 }, end: 'RELEASED' },
-        { p: 15, text: { ko: '서약서 서식이 구판이라 재작성됨. 심사는 다음 기회로 미뤄짐.', en: 'The pledge used an outdated form. Review postponed.' }, effects: { mind: -4 } } ] },
+        { p: 15, text: { ko: '서약서 서식이 구판이라 반려됨. 새 서식은 “추후 배포 예정”이고 심사단은 해산됨.', en: 'The pledge is on an outdated form and is rejected. The new form is “to be issued.” The panel disbands.' }, effects: { mind: -4 } } ] },
       { id: 'stay', label: { ko: '정중히 사양한다', en: 'Politely decline' }, outcomes: [
         { p: 100, text: { ko: '위원 한 명이 눈썹을 올림. 기록에 “재단 잔류 의사”로 기재됨.', en: 'One panelist raises an eyebrow. Logged as “willing to remain.”' }, effects: { trust: 14, mind: -2 }, setFlags: ['commended'] } ] },
       { id: 'bargain', label: { ko: '조건을 협상한다', en: 'Negotiate terms' }, outcomes: [
-        { p: 60, text: { ko: '식사 개선이 확약됨. 방출 건은 보류.', en: 'Better meals are promised. Release deferred.' }, effects: { mind: 4, trust: -2 } },
+        { p: 60, text: { ko: '식사 개선이 확약됨. 방출 건은 보류되어 다시 상정되지 않음.', en: 'Better meals are promised. The release is shelved and never comes back up.' }, effects: { mind: 4, trust: -2 } },
         { p: 40, text: { ko: '“협상 능력 우수”로 기록되나 심사는 중단됨.', en: 'Recorded as “skilled negotiator.” Review suspended.' }, effects: { trust: -8, mind: -2 } } ] } ] },
   { id: 'dclass.staff_offer', kind: 'major', roles: ['dclass'], when: { minTurn: 12, stats: { trust: { min: 55 } } }, weight: 14, once: false, sources: [],
     title: { ko: '정규직 면담', en: 'A Staff Interview' },

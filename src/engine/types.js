@@ -113,6 +113,7 @@
  * @property {LocText} name
  * @property {LocText} summary
  * @property {Partial<Record<RoleId, LocText>>} [summaryByRole]
+ * @property {Record<string, LocText>} [summaryByEvent]  그 사건의 결과로 끝났을 때의 설명(사건 id → 문구). 역할별 문구보다 먼저 쓴다
  * @property {boolean} [amnestic]
  * @property {boolean} [sealed]
  */

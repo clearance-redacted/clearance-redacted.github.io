@@ -3,6 +3,30 @@
 /** @type {import('../../src/engine/types.js').RoleId[]} */
 const STAFF = ['security', 'researcher', 'field', 'mtf', 'director'];
 
+/**
+ * 격리 위반 경보의 선택지(세 경보 사건이 같이 쓴다). mark가 있으면 모든 결과에 그 표시를 남겨,
+ * 다음 경보가 지난번과 다른 문장으로 나오게 한다. 첫 경보(common.breach_alarm)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @param {string | null} mark
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function breachChoices(mark) {
+  /** @type {import('../../src/engine/types.js').Choice[]} */
+  const choices = [
+    { id: 'respond', label: { ko: `현장으로 간다`, en: `Head for the scene` }, outcomes: [
+      { p: 60, text: { ko: `이미 재확립 완료 상태였음. 보고서에는 "신속 대응"이라 적힘.`, en: `Already re-established on arrival. The report says "prompt response."` }, effects: { trust: 8, mind: -3 } },
+      { p: 30, text: { ko: `진입 중 손목을 다침. 재확립은 완료되었고 의무실이 붐빔.`, en: `Wrist injured on entry. Containment restored. The clinic is crowded.` }, effects: { health: -12, trust: 6 }, setFlags: ['injured'] },
+      { p: 10, text: { ko: `잔류 변칙 효과에 노출됨. 기억소거제 투여 후 정상 복귀.`, en: `Exposed to a residual anomalous effect. Amnestics administered. Returned to normal.` }, effects: { exposure: 15, mind: -10 } } ] },
+    { id: 'muster', label: { ko: `지정 위치로 대피한다`, en: `Go to the muster point` }, outcomes: [
+      { p: 90, text: { ko: `지정 위치에서 점호 완료. 경보는 22분 뒤 해제됨.`, en: `Roll call completed at the muster point. Alarm cleared after 22 minutes.` }, effects: { mind: -2 } },
+      { p: 10, text: { ko: `점호에서 이름이 누락되어 사유서 제출 요청이 옴.`, en: `Name missing from roll call. A written explanation is requested.` }, effects: { trust: -6 }, setFlags: ['reprimanded'] } ] },
+    { id: 'ask_control', label: { ko: `통제실에 상황을 확인한다`, en: `Ask the control room` }, outcomes: [
+      { p: 70, text: { ko: `통제실이 "확인 중"이라 답함. 확인은 경보 해제 후 완료됨.`, en: `Control replies "checking." The check finishes after the alarm clears.` }, effects: { mind: -3 } },
+      { p: 30, text: { ko: `확인 요청이 올바른 절차로 평가됨. 구두 칭찬이 전달됨.`, en: `The query is rated correct procedure. A verbal commendation is relayed.` }, effects: { trust: 5 } } ] },
+  ];
+  if (mark) for (const c of choices) for (const o of c.outcomes) o.setFlags = [...(o.setFlags ?? []), mark];
+  return choices;
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ── 모든 역할의 필러 소사건 ──
@@ -125,21 +149,19 @@ export const EVENTS = [
       { id: 'ask_why', label: { ko: `질문의 의도를 되묻는다`, en: `Ask what the questions are for` }, outcomes: [
         { p: 100, text: { ko: `평가관이 의도를 설명하는 데 20분을 씀. 평가는 연기되고 새 일정은 추후 통보하기로 함.`, en: `The assessor spends twenty minutes explaining. The evaluation is postponed; a new date will follow.` }, effects: { mind: 6, trust: -3 }, setFlags: ['common.psych_postponed'] } ] },
     ] },
-  { id: 'common.breach_alarm', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
+  { id: 'common.breach_alarm', kind: 'major', roles: STAFF, when: { notFlags: ['common.alarm_seen'] }, weight: 10, once: false, sources: [],
     title: { ko: `격리 위반 경보`, en: `Containment Breach Alarm` },
     text: { ko: `{site:은} 전역에 격리 위반 경보가 울림. 구역은 예비 격리실로 표시됨. 방송은 "훈련이 아님"을 두 번 반복함.`, en: `Containment breach alarm across {site}. The zone is marked as a spare containment cell. The PA states twice that this is not a drill.` },
-    choices: [
-      { id: 'respond', label: { ko: `현장으로 간다`, en: `Head for the scene` }, outcomes: [
-        { p: 60, text: { ko: `이미 재확립 완료 상태였음. 보고서에는 "신속 대응"이라 적힘.`, en: `Already re-established on arrival. The report says "prompt response."` }, effects: { trust: 8, mind: -3 } },
-        { p: 30, text: { ko: `진입 중 손목을 다침. 재확립은 완료되었고 의무실이 붐빔.`, en: `Wrist injured on entry. Containment restored. The clinic is crowded.` }, effects: { health: -12, trust: 6 }, setFlags: ['injured'] },
-        { p: 10, text: { ko: `잔류 변칙 효과에 노출됨. 기억소거제 투여 후 정상 복귀.`, en: `Exposed to a residual anomalous effect. Amnestics administered. Returned to normal.` }, effects: { exposure: 15, mind: -10 } } ] },
-      { id: 'muster', label: { ko: `지정 위치로 대피한다`, en: `Go to the muster point` }, outcomes: [
-        { p: 90, text: { ko: `지정 위치에서 점호 완료. 경보는 22분 뒤 해제됨.`, en: `Roll call completed at the muster point. Alarm cleared after 22 minutes.` }, effects: { mind: -2 } },
-        { p: 10, text: { ko: `점호에서 이름이 누락되어 사유서 제출 요청이 옴.`, en: `Name missing from roll call. A written explanation is requested.` }, effects: { trust: -6 }, setFlags: ['reprimanded'] } ] },
-      { id: 'ask_control', label: { ko: `통제실에 상황을 확인한다`, en: `Ask the control room` }, outcomes: [
-        { p: 70, text: { ko: `통제실이 "확인 중"이라 답함. 확인은 경보 해제 후 완료됨.`, en: `Control replies "checking." The check finishes after the alarm clears.` }, effects: { mind: -3 } },
-        { p: 30, text: { ko: `확인 요청이 올바른 절차로 평가됨. 구두 칭찬이 전달됨.`, en: `The query is rated correct procedure. A verbal commendation is relayed.` }, effects: { trust: 5 } } ] },
-    ] },
+    choices: breachChoices('common.alarm_seen') },
+  // 두 번째 경보부터는 지난번과 다른 점을 한 줄 보여 준다(같은 선택지).
+  { id: 'common.breach_alarm_again', kind: 'major', roles: STAFF, when: { flags: ['common.alarm_seen'], notFlags: ['common.alarm_twice'] }, weight: 10, once: false, sources: [],
+    title: { ko: `다시 울린 경보`, en: `The Alarm, Again` },
+    text: { ko: `{site} 전역에 다시 격리 위반 경보가 울림. 이번에 표시된 구역은 지난번 예비 격리실이 아니라 {{2|직원 식당 옆 복도}}임. 방송은 이번에도 "훈련이 아님"을 두 번 반복함.`, en: `The breach alarm sounds across {site} again. This time the marked zone is not the spare cell from last time but {{2|the corridor by the staff canteen}}. The PA again states twice that this is not a drill.` },
+    choices: breachChoices('common.alarm_twice') },
+  { id: 'common.breach_alarm_more', kind: 'major', roles: STAFF, when: { flags: ['common.alarm_twice'] }, weight: 8, once: false, sources: [],
+    title: { ko: `또 울린 경보`, en: `Another Alarm` },
+    text: { ko: `{site} 전역에 또 격리 위반 경보가 울림. 이번 방송은 "훈련이 아님"을 지난번보다 한 번 더 반복함. 복도에서 누군가 소리 내어 횟수를 세고 있음.`, en: `Another breach alarm across {site}. This time the PA says "not a drill" once more than last time. Someone in the corridor is counting out loud.` },
+    choices: breachChoices(null) },
   { id: 'common.amnestic_mixup', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
     title: { ko: `기억소거제 보관 사고`, en: `Amnestic Mix-Up` },
     text: { ko: `기억소거제 보관함의 라벨이 서로 바뀐 것이 확인됨. 지난주 투여분이 어느 쪽이었는지 기록이 불확실함.`, en: `Labels on two amnestic vials were swapped. Records can no longer show which was used in last week's batch.` },
@@ -286,17 +308,17 @@ export const EVENTS = [
     ] },
   { id: 'common.transit_lost', kind: 'major', roles: STAFF, when: { minTurn: 6 }, weight: 4, once: false, sources: [],
     title: { ko: `출장 중 신호 두절`, en: `Transit Signal Lost` },
-    text: { ko: `타 기지 출장길에 수송 차량의 위치 신호가 끊김. 기사는 우회로가 더 빠르다고 함. 지도에 없는 도로임.`, en: `On a transfer to another Site, the vehicle tracker goes dark. The driver says a detour is faster. The road is not on the map.` },
+    text: { ko: `타 기지 출장길에 수송 차량의 위치 신호가 끊김. 마지막 위치는 관제에 전송되었음. 무전기에서는 아직 보내지 않은 도착 보고가 먼저 들려옴. 기사는 우회로가 더 빠르다고 함. 지도에 없는 도로임.`, en: `On a transfer to another Site, the vehicle tracker goes dark. The last position did reach control. Over the radio comes an arrival report nobody has sent yet. The driver says a detour is faster. The road is not on the map.` },
     choices: [
       { id: 'planned_route', label: { ko: `지정 경로로 간다`, en: `Keep to the planned route` }, outcomes: [
         { p: 94, text: { ko: `신호가 복구됨. 도착이 한 시간 늦어 사유서가 필요함.`, en: `Signal restored. One hour late; an explanation is needed.` }, effects: { mind: -3 } },
-        { p: 6, text: { ko: `지정 경로 위에서 신호가 다시 끊김. 이후 수송 기록이 없음.`, en: `Signal lost again on the planned route. No transit record after that point.` }, end: 'MIA' } ] },
+        { p: 6, text: { ko: `지정 경로 위에서 신호가 다시 끊김. 마지막 교신은 그 도착 보고였음. 이후 수송 기록이 없음.`, en: `Signal lost again on the planned route. The last transmission was that same arrival report. No transit record after that point.` }, end: 'MIA' } ] },
       { id: 'detour', label: { ko: `우회로로 간다`, en: `Take the detour` }, outcomes: [
         { p: 60, text: { ko: `우회로는 실제로 빨랐음. 도착 시각이 출발 시각과 같았음.`, en: `The detour really was faster. Arrival time matched departure time.` }, effects: { exposure: 5, mind: -4 } },
         { p: 25, text: { ko: `우회로 끝에서 주유소를 만나 급유 후 복귀함.`, en: `A fuel station at the end of the detour. Refuelled and returned.` }, effects: { mind: 2 } },
         { p: 15, text: { ko: `수송 차량이 목적지에 도착하지 않음. 수색은 규정 기간 뒤 중단됨.`, en: `The vehicle never reaches its destination. Search suspended after the mandated period.` }, end: 'MIA' } ] },
       { id: 'wait', label: { ko: `제자리에서 대기한다`, en: `Wait where you are` }, outcomes: [
-        { p: 100, text: { ko: `두 시간 뒤 수색 차량이 도착함. 기사는 우회로 얘기를 다시 꺼내지 않음.`, en: `A search vehicle arrives two hours later. The driver does not mention the detour again.` }, effects: { mind: -3, trust: 2 } } ] },
+        { p: 100, text: { ko: `두 시간 뒤 전송된 위치로 수색 차량이 도착함. 기사는 우회로 얘기를 다시 꺼내지 않음.`, en: `Two hours later a search vehicle arrives at the transmitted position. The driver does not mention the detour again.` }, effects: { mind: -3, trust: 2 } } ] },
     ] },
   { id: 'common.observation_notice', kind: 'major', roles: STAFF, when: { flags: ['watched'] }, weight: 20, once: false, sources: [],
     title: { ko: `관찰 대상 통보`, en: `Notice of Observation` },

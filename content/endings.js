@@ -84,6 +84,12 @@ export const ENDINGS = [
       ko: '계약 기간 만료. 기억소거제 투여 후 새 신원과 함께 사회로 방출됨.',
       en: 'Contract period complete. Administered amnestics and released into society with a new identity.',
     },
+    summaryByEvent: {
+      'dclass.early_release': {
+        ko: '조기 방출 심사 승인. 계약 기간을 채우기 전에 기억소거제 투여 후 새 신원과 함께 사회로 방출됨.',
+        en: 'Early release approved. Administered amnestics before the contract period was complete and released into society with a new identity.',
+      },
+    },
     amnestic: true,
   },
   {

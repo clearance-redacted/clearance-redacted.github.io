@@ -559,6 +559,13 @@ export function validateContent(content, opts = {}) {
     checkLoc(`endings.${e.code}.name`, e.name);
     checkLoc(`endings.${e.code}.summary`, e.summary);
     for (const [r, t] of Object.entries(e.summaryByRole ?? {})) checkLoc(`endings.${e.code}.summaryByRole.${r}`, t);
+    for (const [id, t] of Object.entries(e.summaryByEvent ?? {})) {
+      const w = `endings.${e.code}.summaryByEvent.${id}`;
+      checkLoc(w, t);
+      const ev = content.events.find((x) => x.id === id);
+      if (!ev) err(w, '알 수 없는 사건');
+      else if (!allOutcomes(ev).some((o) => o.end === e.code)) err(w, `이 사건에 ${e.code}로 끝나는 결과가 없음`);
+    }
   }
   for (const t of content.traits) {
     checkLoc(`traits.${t.id}.name`, t.name);

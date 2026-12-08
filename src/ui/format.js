@@ -99,7 +99,7 @@ export function anomalyFacts(state, content, lang) {
 }
 
 /**
- * 엔딩 설명. 실제 SCP는 개체별 문구, 그다음 역할별 문구, 그다음 공통 문구.
+ * 엔딩 설명. 실제 SCP는 개체별 문구, 그다음 끝낸 사건의 문구(예: 조기 방출 심사), 역할별 문구, 공통 문구.
  * @param {RunState} state
  * @param {Content} content
  * @param {Lang} lang
@@ -109,7 +109,10 @@ export function endingSummary(state, content, lang) {
   const own = code ? anomalyOf(content, state)?.endingText[code] : undefined;
   if (own) return tr(own, lang);
   const ending = content.endings.find((e) => e.code === code);
-  return ending ? tr(ending.summaryByRole?.[state.roleId] ?? ending.summary, lang) : '';
+  if (!ending) return '';
+  const cause = state.ended?.cause;
+  const byEvent = cause?.type === 'event' && cause.ref ? ending.summaryByEvent?.[cause.ref] : undefined;
+  return tr(byEvent ?? ending.summaryByRole?.[state.roleId] ?? ending.summary, lang);
 }
 
 /**
