@@ -136,6 +136,15 @@ export const EVENTS = [
       { p: 60, effects: { mind: 2 } },
       { p: 40, text: { ko: '우승작은 “뛰지 말자”였음.', en: 'The winning slogan is “Walk, Don’t Run.”' }, effects: { mind: 1 } } ] },
 
+  { id: 'dclass.vent_delay', kind: 'minor', roles: ['dclass'], when: { flags: ['dclass.escape_plan'] }, weight: 45, once: false, sources: [],
+    text: { ko: '세탁물 사이에 쪽지가 끼어 있음. “이번 주도 미뤄짐. 순찰표가 바뀌었음.”', en: 'A note tucked into the laundry: “Not this week either. The patrol rota changed.”' },
+    outcomes: [
+      { p: 70, effects: { mind: -2 } },
+      { p: 30, text: { ko: '쪽지 끝에 “셋 중 하나가 망설이는 중”이라고 덧붙어 있음.', en: 'A postscript: “One of the three is getting cold feet.”' }, effects: { mind: -3 } } ] },
+  { id: 'dclass.compliance_notice', kind: 'minor', roles: ['dclass'], when: { stats: { trust: { max: 15 } } }, weight: 40, once: false, sources: [],
+    text: { ko: '협조 점수표가 게시됨. {id} 칸 옆에 연필로 “계약 재검토 대상”이라 적혀 있음.', en: 'The compliance chart goes up. Next to {id}, in pencil: “contract under review.”' },
+    outcomes: [{ p: 100, effects: { mind: -2 } }] },
+
   // ───────────── 큰 사건 ─────────────
   { id: 'dclass.door_label', kind: 'major', roles: ['dclass'], weight: 10, once: false, sources: [],
     title: { ko: '문패가 바뀐 문', en: 'The Relabelled Door' },
@@ -150,7 +159,7 @@ export const EVENTS = [
         { p: 70, text: { ko: '응답 없음. 노크 사실이 “절차 준수”로 기록됨.', en: 'No answer. The knock is logged as “procedure followed.”' }, effects: { trust: 4, mind: 2 } },
         { p: 30, text: { ko: '안쪽에서 두 번 노크가 돌아옴. 시험은 즉시 종료됨.', en: 'Two knocks come back. Test terminated at once.' }, effects: { mind: -6, exposure: 3 } } ] },
       { id: 'decline', label: { ko: '입실을 거부한다', en: 'Decline to enter' }, outcomes: [
-        { p: 100, text: { ko: '거부 확인서에 서명함. “선택 사항”이라는 표현이 정정됨.', en: 'Refusal form signed. The wording “optional” is revised.' }, effects: { trust: -12, mind: -2 }, setFlags: ['watched'] } ] } ] },
+        { p: 100, text: { ko: '거부 확인서에 서명함. “선택 사항”이 정정되고, 하단에 “다음 비협조 시 계약 재검토”가 추가됨.', en: 'Refusal form signed. The word “optional” is revised, and a footer is added: “further non-compliance: contract review.”' }, effects: { trust: -12, mind: -2 }, setFlags: ['watched'] } ] } ] },
   { id: 'dclass.volunteer_form', kind: 'major', roles: ['dclass'], weight: 10, once: false, sources: [],
     title: { ko: '지원 시험 모집', en: 'Call for Volunteers' },
     text: { ko: '게시판에 “지원 시험 참가자 모집, 식사 업그레이드 제공”이 붙음. 시험 내용 란은 {{3|전 항목 공란}}임. 신청서는 일 쪽임.',
@@ -164,17 +173,28 @@ export const EVENTS = [
         { p: 100, text: { ko: '담당자가 “내용은 공개 불가”라고 답함. 질문 접수는 “확인함”으로 처리됨.', en: 'The clerk replies, “Contents not disclosed.” Question logged as “noted.”' }, effects: { mind: -2, trust: 1 } } ] },
       { id: 'skip', label: { ko: '무시한다', en: 'Ignore the notice' }, outcomes: [
         { p: 100, text: { ko: '식당에서 신청자들이 업그레이드된 식사를 먹는 모습을 지켜봄.', en: 'Watch the volunteers eat their upgraded meals in the cafeteria.' }, effects: { mind: -3, trust: -3 } } ] } ] },
-  { id: 'dclass.hum_headset', kind: 'major', roles: ['dclass'], weight: 10, once: false, sources: [],
+  { id: 'dclass.hum_headset', kind: 'major', roles: ['dclass'], when: { notFlags: ['dclass.headset_done'] }, weight: 10, once: false, sources: [],
     title: { ko: '헤드폰 청취 시험', en: 'The Headphone Test' },
     text: { ko: '{id:은} 헤드폰을 쓰고 {{2|개체 SCP-████}}가 낸 음원을 열 분간 들으라는 지시를 받음. 연구원은 반응을 “숫자 하나”로 적는다고 함.',
             en: '{id} is told to listen to a recording of {{2|SCP-████}} for ten minutes. The researcher will record one number: the reaction.' },
     choices: [
       { id: 'listen', label: { ko: '끝까지 듣는다', en: 'Listen to the end' }, outcomes: [
-        { p: 50, text: { ko: '반응 수치는 “3”. 연구원이 만족스럽게 고개를 끄덕임.', en: 'Reaction logged as “3.” The researcher nods, satisfied.' }, effects: { trust: 10, mind: -5, exposure: 6 } },
-        { p: 35, text: { ko: '이후 사흘간 익숙한 노래가 다르게 들림.', en: 'For three days, familiar songs sound different.' }, effects: { trust: 8, mind: -12, exposure: 8 } },
-        { p: 15, text: { ko: '헤드폰을 벗은 뒤에도 한 시간 동안 소리가 남음. 의무실 검사 대상.', en: 'The sound lingers an hour after removal. Referred for medical review.' }, effects: { mind: -15, exposure: 10, health: -5 }, setFlags: ['injured'] } ] },
+        { p: 50, text: { ko: '반응 수치는 “3”. 연구원이 만족스럽게 고개를 끄덕임.', en: 'Reaction logged as “3.” The researcher nods, satisfied.' }, effects: { trust: 10, mind: -5, exposure: 6 }, setFlags: ['dclass.headset_done'] },
+        { p: 35, text: { ko: '이후 사흘간 익숙한 노래가 다르게 들림.', en: 'For three days, familiar songs sound different.' }, effects: { trust: 8, mind: -12, exposure: 8 }, setFlags: ['dclass.headset_done'] },
+        { p: 15, text: { ko: '헤드폰을 벗은 뒤에도 한 시간 동안 소리가 남음. 의무실 검사 대상.', en: 'The sound lingers an hour after removal. Referred for medical review.' }, effects: { mind: -15, exposure: 10, health: -5 }, setFlags: ['injured', 'dclass.headset_done'] } ] },
       { id: 'remove', label: { ko: '중간에 벗는다', en: 'Take them off early' }, outcomes: [
-        { p: 100, text: { ko: '시험이 “중단됨”으로 처리됨. 사유란에 “대상자 판단”이라 적힘.', en: 'Test recorded as “aborted.” Reason: “subject’s judgement.”' }, effects: { trust: -8, mind: 2 } } ] } ] },
+        { p: 100, text: { ko: '시험이 “중단됨”으로 처리됨. 사유란에 “대상자 판단”이라 적힘.', en: 'Test recorded as “aborted.” Reason: “subject’s judgement.”' }, effects: { trust: -8, mind: 2 }, setFlags: ['dclass.headset_done'] } ] } ] },
+  { id: 'dclass.hum_headset_retest', kind: 'major', roles: ['dclass'], when: { flags: ['dclass.headset_done'] }, weight: 7, once: false, sources: [],
+    title: { ko: '헤드폰 재시험', en: 'The Headphone Test, Again' },
+    text: { ko: '{id:은} 같은 헤드폰 앞에 다시 앉음. 연구원이 지난번 기록지를 옆에 펼쳐 두고, 오늘 수치를 그 옆에 나란히 적겠다고 함.',
+            en: '{id} sits down at the same headphones. The researcher lays out the last sheet and will log today’s number right beside it.' },
+    choices: [
+      { id: 'listen', label: { ko: '끝까지 듣는다', en: 'Listen to the end' }, outcomes: [
+        { p: 50, text: { ko: '반응 수치는 “2”. 연구원이 지난 기록과 견주어 보고 “적응 중”이라 적음.', en: 'Reaction logged as “2.” Comparing it with the last sheet, the researcher writes “adapting.”' }, effects: { trust: 10, mind: -4, exposure: 6 } },
+        { p: 35, text: { ko: '지난번에 들은 대목에서 또 숨을 참음. 연구원이 그 시각에 표시함.', en: 'Breath held again at the passage from last time. The researcher marks the timestamp.' }, effects: { trust: 8, mind: -10, exposure: 8 } },
+        { p: 15, text: { ko: '헤드폰을 벗은 뒤 지난번 대목까지 함께 들려옴. 의무실 검사 대상.', en: 'After removal, last time’s passage starts playing too. Referred for medical review.' }, effects: { mind: -15, exposure: 10, health: -5 }, setFlags: ['injured'] } ] },
+      { id: 'remove', label: { ko: '중간에 벗는다', en: 'Take them off early' }, outcomes: [
+        { p: 100, text: { ko: '“중단됨” 기록이 지난번 기록지 옆에 붙음. 사유란은 이번에도 “대상자 판단”임.', en: 'An “aborted” entry is clipped beside the last sheet. Reason, again: “subject’s judgement.”' }, effects: { trust: -8, mind: 2 } } ] } ] },
   { id: 'dclass.informant_offer', kind: 'major', roles: ['dclass'], when: { minTurn: 4 }, weight: 10, once: false, sources: [],
     title: { ko: '경비원의 제안', en: 'A Guard’s Request' },
     text: { ko: '경비원이 {name:을} 불러 같은 방 사람들의 동향을 주 단위로 보고하라고 함. 대가는 {{1|식당 쿠폰 5장}}과 “성실 평가”임.',

@@ -104,9 +104,15 @@ export const EVENTS = [
   { id: 'common.silent_coffee', kind: 'minor', roles: STAFF, when: { stats: { mind: { max: 40 } } }, weight: 15, once: false, sources: [],
     text: { ko: `동료가 말없이 커피를 건네고 사라짐. 컵에는 "힘내세요"라고 적혀 있음.`, en: `A colleague hands over a coffee without a word and leaves. The cup says "Hang in there."` },
     outcomes: [{ p: 100, effects: { mind: 5 } }] },
+  // 심리 평가에서 의도를 되물어 연기된 뒤의 후속. 시점은 못 박지 않는다.
+  { id: 'common.psych_rescheduled', kind: 'minor', roles: STAFF, when: { flags: ['common.psych_postponed'] }, weight: 40, once: false, sources: [],
+    text: { ko: `연기됐던 심리 평가가 열림. 평가관이 지난번에 설명한 의도를 한 장으로 요약해 옴.`, en: `The postponed psych evaluation takes place. The assessor brings a one-page summary of last time's explanation.` },
+    outcomes: [
+      { p: 70, text: { ko: `이번에는 질문 없이 답함. 전 문항 정상 판정.`, en: `No questions this time. All items normal.` }, effects: { mind: 3 }, clearFlags: ['common.psych_postponed'] },
+      { p: 30, text: { ko: `"이번에는 묻지 않음"이라는 소견이 붙음.`, en: `A note is added: "did not ask this time."` }, effects: { mind: -2 }, clearFlags: ['common.psych_postponed'] } ] },
 
   // ── 직원 5종 공용 큰 사건 ──
-  { id: 'common.psych_eval', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
+  { id: 'common.psych_eval', kind: 'major', roles: STAFF, when: { notFlags: ['common.psych_postponed'] }, weight: 10, once: false, sources: [],
     title: { ko: `정기 심리 평가`, en: `Routine Psych Evaluation` },
     text: { ko: `분기 정기 심리 평가. 평가관은 "솔직히 답해도 불이익은 없음"이라 하나, 같은 문장이 양식 하단에 작은 글씨로도 인쇄되어 있음.`, en: `Quarterly psychological evaluation. The assessor promises no consequences for honest answers. The same promise is printed at the bottom of the form, in very small type.` },
     choices: [
@@ -117,7 +123,7 @@ export const EVENTS = [
         { p: 80, text: { ko: `전 문항 정상 판정. 평가관은 답이 교본과 일치한다는 점을 언급하지 않음.`, en: `All items normal. The assessor does not mention the answers match the manual word for word.` }, effects: { trust: 5, mind: -3 } },
         { p: 20, text: { ko: `"지나치게 정상"이라는 소견이 붙음. 재평가가 예정됨.`, en: `Note added: "excessively normal." Re-evaluation scheduled.` }, effects: { mind: -5 }, setFlags: ['watched'] } ] },
       { id: 'ask_why', label: { ko: `질문의 의도를 되묻는다`, en: `Ask what the questions are for` }, outcomes: [
-        { p: 100, text: { ko: `평가관이 의도를 설명하는 데 20분을 씀. 평가는 다음 분기로 연기됨.`, en: `The assessor spends twenty minutes explaining. Evaluation postponed to next quarter.` }, effects: { mind: 6, trust: -3 } } ] },
+        { p: 100, text: { ko: `평가관이 의도를 설명하는 데 20분을 씀. 평가는 연기되고 새 일정은 추후 통보하기로 함.`, en: `The assessor spends twenty minutes explaining. The evaluation is postponed; a new date will follow.` }, effects: { mind: 6, trust: -3 }, setFlags: ['common.psych_postponed'] } ] },
     ] },
   { id: 'common.breach_alarm', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
     title: { ko: `격리 위반 경보`, en: `Containment Breach Alarm` },
@@ -159,19 +165,47 @@ export const EVENTS = [
       { id: 'two_days', label: { ko: `이틀만 쓴다`, en: `Take two days only` }, outcomes: [
         { p: 100, text: { ko: `이틀간 늦잠과 산책. 신청서는 "축소 승인"이라는 새 양식으로 처리됨.`, en: `Two days of sleeping in and walking. Processed on a new form: "approved, reduced."` }, effects: { health: 6, mind: 8 } } ] },
     ] },
-  { id: 'common.cover_story', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
+  { id: 'common.cover_story', kind: 'major', roles: STAFF, when: { notFlags: ['common.family_called'] }, weight: 10, once: false, sources: [],
     title: { ko: `가족에게 둘러대기`, en: `The Cover Story` },
     text: { ko: `가족이 전화로 "무슨 일을 하는지 한 번만이라도 말해 달라"고 함. 위장 신분 안내서에 이 상황의 예시 문장이 있음.`, en: `A relative asks on the phone what the job actually is, just once. The cover-story manual has a sample sentence for exactly this.` },
     choices: [
       { id: 'script', label: { ko: `안내서 문장대로 답한다`, en: `Use the manual's sentence` }, outcomes: [
-        { p: 80, text: { ko: `통화는 무난히 끝남. 가족은 "회사가 바쁜가 보다"라고 함.`, en: `The call ends smoothly. The relative concludes that the company must be busy.` }, effects: { mind: -5, trust: 3 } },
-        { p: 20, text: { ko: `문장이 어색하다는 지적을 받음. 통화는 짧게 끝남.`, en: `"That sounded rehearsed." The call ends early.` }, effects: { mind: -8 } } ] },
+        { p: 80, text: { ko: `통화는 무난히 끝남. 가족은 "회사가 바쁜가 보다"라고 함.`, en: `The call ends smoothly. The relative concludes that the company must be busy.` }, effects: { mind: -5, trust: 3 }, setFlags: ['common.family_called'] },
+        { p: 20, text: { ko: `문장이 어색하다는 지적을 받음. 통화는 짧게 끝남.`, en: `"That sounded rehearsed." The call ends early.` }, effects: { mind: -8 }, setFlags: ['common.family_called'] } ] },
       { id: 'vague', label: { ko: `모호하게 답한다`, en: `Keep it vague` }, outcomes: [
-        { p: 60, text: { ko: `"연구 관련 행정직"이라 둘러댐. 가족이 더 묻지 않아 조금 아쉬움.`, en: `"Research administration," says {name}. The family doesn't ask more, which stings a little.` }, effects: { mind: -2 } },
-        { p: 40, text: { ko: `대화가 길어져 명절 약속까지 잡힘. 기분이 나아짐.`, en: `The talk runs long and ends with holiday plans. Spirits lifted.` }, effects: { mind: 10 } } ] },
+        { p: 60, text: { ko: `"연구 관련 행정직"이라 둘러댐. 가족이 더 묻지 않아 조금 아쉬움.`, en: `"Research administration," says {name}. The family doesn't ask more, which stings a little.` }, effects: { mind: -2 }, setFlags: ['common.family_called'] },
+        { p: 40, text: { ko: `대화가 길어져 명절 약속까지 잡힘. 기분이 나아짐.`, en: `The talk runs long and ends with holiday plans. Spirits lifted.` }, effects: { mind: 10 }, setFlags: ['common.family_called', 'common.holiday_plans'] } ] },
       { id: 'near_truth', label: { ko: `진실에 가깝게 말한다`, en: `Say something near the truth` }, outcomes: [
-        { p: 70, text: { ko: `"세상에서 안 보이는 쪽 일"이라 말함. 가족은 농담으로 받아 줌.`, en: `"Work on the side of the world nobody sees." The relative takes it as a joke.` }, effects: { mind: 8, exposure: 3 } },
-        { p: 30, text: { ko: `통화 기록이 감사팀에 표시됨. "경미한 위반"으로 분류됨.`, en: `The call log is flagged by Audit. Classified as a "minor violation."` }, effects: { trust: -8 }, setFlags: ['watched'] } ] },
+        { p: 70, text: { ko: `"세상에서 안 보이는 쪽 일"이라 말함. 가족은 농담으로 받아 줌.`, en: `"Work on the side of the world nobody sees." The relative takes it as a joke.` }, effects: { mind: 8, exposure: 3 }, setFlags: ['common.family_called'] },
+        { p: 30, text: { ko: `통화 기록이 감사팀에 표시됨. "경미한 위반"으로 분류됨.`, en: `The call log is flagged by Audit. Classified as a "minor violation."` }, effects: { trust: -8 }, setFlags: ['watched', 'common.family_called'] } ] },
+    ] },
+  // 첫 통화 뒤의 전화. 같은 질문을 되풀이하지 않고, 명절 약속은 다음 통화가 이어받는다.
+  { id: 'common.cover_story_again', kind: 'major', roles: STAFF, when: { flags: ['common.family_called'], notFlags: ['common.holiday_plans'] }, weight: 8, once: false, sources: [],
+    title: { ko: `또 걸려 온 전화`, en: `Another Call Home` },
+    text: { ko: `가족에게서 또 전화가 옴. 이번에는 묻지 않고 "아직 그 회사 다니지?"라고만 함. 안내서의 예시 문장은 지난번과 같음.`, en: `Family calls again. This time there is no question, just: "Still at that company?" The manual's sample sentence has not changed.` },
+    choices: [
+      { id: 'script', label: { ko: `안내서 문장대로 답한다`, en: `Use the manual's sentence` }, outcomes: [
+        { p: 70, text: { ko: `"응, 그 회사"로 통화가 끝남. 지난번 통화보다 짧았음.`, en: `"Yes, same company." The call is shorter than the last one.` }, effects: { mind: -4, trust: 2 } },
+        { p: 30, text: { ko: `가족이 "그 말, 지난번에도 똑같이 했어"라고 함.`, en: `"You said exactly that last time," the relative notes.` }, effects: { mind: -7 } } ] },
+      { id: 'listen', label: { ko: `가족의 근황을 묻는다`, en: `Ask how they are` }, outcomes: [
+        { p: 70, text: { ko: `조카가 입학했고 집 앞 길이 넓어졌다고 함. 메모해 둠.`, en: `A nephew has started school, and the road outside the house has been widened. Noted down.` }, effects: { mind: 7 } },
+        { p: 30, text: { ko: `근황을 듣다 대화가 길어져 명절 약속까지 잡힘.`, en: `Catching up runs long and ends with holiday plans.` }, effects: { mind: 8 }, setFlags: ['common.holiday_plans'] } ] },
+      { id: 'near_truth', label: { ko: `진실에 가깝게 말한다`, en: `Say something near the truth` }, outcomes: [
+        { p: 70, text: { ko: `"요즘은 서류가 많은 쪽"이라 말함. 거짓말은 아님.`, en: `"Lots of paperwork lately," says {name}. Not a lie.` }, effects: { mind: 5, exposure: 2 } },
+        { p: 30, text: { ko: `통화 기록이 감사팀에 표시됨. 지난 통화 기록도 함께 첨부됨.`, en: `Audit flags the call. The previous call log is attached as well.` }, effects: { trust: -8 }, setFlags: ['watched'] } ] },
+    ] },
+  { id: 'common.cover_story_holiday', kind: 'major', roles: STAFF, when: { flags: ['common.holiday_plans'] }, weight: 14, once: false, sources: [],
+    title: { ko: `명절 약속`, en: `The Holiday Plans` },
+    text: { ko: `가족이 전화로 "지난 명절엔 결국 못 왔잖아"라며 말을 꺼냄. 이번 명절 근무표는 아직 나오지 않음.`, en: `"You never made it last holiday," the relative begins. This year's holiday roster is not out yet.` },
+    choices: [
+      { id: 'promise', label: { ko: `이번엔 꼭 가겠다고 한다`, en: `Promise to come this time` }, outcomes: [
+        { p: 55, text: { ko: `근무표가 나옴. 그날은 비번임. 명절을 가족과 보내고 돌아옴.`, en: `The roster comes out: a day off. The holiday is spent with family.` }, effects: { mind: 14, health: 4 }, clearFlags: ['common.holiday_plans'] },
+        { p: 45, text: { ko: `근무표가 나옴. 그날은 당직임. 사과 전화는 안내서 문장으로 함.`, en: `The roster comes out: on duty that day. The apology call uses the manual's sentence.` }, effects: { mind: -8 }, clearFlags: ['common.holiday_plans'] } ] },
+      { id: 'swap', label: { ko: `동료에게 근무 교대를 부탁한다`, en: `Ask a colleague to swap shifts` }, outcomes: [
+        { p: 70, text: { ko: `동료가 근무를 바꿔 줌. 대가는 다음 명절 당직임.`, en: `A colleague swaps. The price is next holiday's shift.` }, effects: { mind: 10, trust: -2 }, clearFlags: ['common.holiday_plans'] },
+        { p: 30, text: { ko: `교대 신청서가 반려됨. 사유는 "명절 인력 부족"임.`, en: `The swap request is denied: "holiday staffing shortage."` }, effects: { mind: -6 }, clearFlags: ['common.holiday_plans'] } ] },
+      { id: 'gift', label: { ko: `선물만 보낸다`, en: `Send a gift instead` }, outcomes: [
+        { p: 100, text: { ko: `택배를 보냄. 보낸 사람 칸에는 위장 회사 이름이 찍힘.`, en: `A parcel goes out. The sender line shows the cover company's name.` }, effects: { mind: 3 }, clearFlags: ['common.holiday_plans'] } ] },
     ] },
   { id: 'common.empty_desk', kind: 'major', roles: STAFF, when: { minTurn: 4 }, weight: 8, once: false, sources: [],
     title: { ko: `비어 있는 책상`, en: `The Empty Desk` },
@@ -197,9 +231,9 @@ export const EVENTS = [
         { p: 30, text: { ko: `보고서가 "과잉 대응"으로 반송됨. 이유는 조금 불분명함.`, en: `Report returned as "overreaction." The reasoning is a little unclear.` }, effects: { trust: -2, mind: -4 } } ] },
       { id: 'accept', label: { ko: `제안을 수락한다`, en: `Accept the offer` }, outcomes: [
         { p: 60, adj: [{ if: { traits: ['loyal'] }, add: -25 }], text: { ko: `퇴사 서류 없이 출입증만 책상에 놓임. 이후 재단 관리망 이탈이 확인됨.`, en: `The badge is left on the desk, no resignation papers. Subject later confirmed outside Foundation oversight.` }, end: 'DESERTED' },
-        { p: 40, adj: [{ if: { traits: ['loyal'] }, add: 25 }], text: { ko: `면담은 감사팀의 시험이었음. 수락 의사만으로 징계 대상이 됨.`, en: `The interview was an Audit test. Willingness alone is grounds for discipline.` }, effects: { trust: -15 }, setFlags: ['reprimanded', 'watched'] } ] },
+        { p: 40, adj: [{ if: { traits: ['loyal'] }, add: 25 }], text: { ko: `면담은 감사팀의 시험이었음. 수락 의사만으로 징계 대상이 됨.`, en: `The interview was an Audit test. Willingness alone is grounds for discipline.` }, effects: { trust: -15 }, setFlags: ['reprimanded', 'watched', 'common.offer_test'] } ] },
     ] },
-  { id: 'common.internal_audit', kind: 'major', roles: STAFF, when: { flags: ['reprimanded'] }, weight: 20, once: false, sources: [],
+  { id: 'common.internal_audit', kind: 'major', roles: STAFF, when: { flags: ['reprimanded'], notFlags: ['common.offer_test'] }, weight: 20, once: false, sources: [],
     title: { ko: `내부 감사`, en: `Internal Audit` },
     text: { ko: `내부 감사팀이 징계 이력을 이유로 업무 기록 열람을 요청함. 요청서의 첨부 목록은 요청서 본문보다 두 배 김.`, en: `Internal Audit requests {name}'s work records, citing past disciplinary action. The attachment list is twice as long as the request.` },
     choices: [
@@ -211,6 +245,20 @@ export const EVENTS = [
         { p: 50, text: { ko: `누락 항목에 대해 추가 소명이 요청됨.`, en: `Further explanation is requested for the omitted items.` }, effects: { trust: -8, mind: -4 } } ] },
       { id: 'extension', label: { ko: `정리 시간을 요청한다`, en: `Request time to organise` }, outcomes: [
         { p: 100, text: { ko: `열흘 연장이 승인됨. 열흘간 서류함이 눈에 띄게 반듯해짐.`, en: `Ten days granted. The filing cabinet has never looked better.` }, effects: { mind: -2, trust: 3 } } ] },
+    ] },
+  // 이직 제안(감사팀 시험)으로 받은 징계를 감사가 다시 꺼낼 때. 어떤 건인지 제목을 보여 준다.
+  { id: 'common.internal_audit_offer', kind: 'major', roles: STAFF, when: { flags: ['reprimanded', 'common.offer_test'] }, weight: 20, once: false, sources: [],
+    title: { ko: `내부 감사: 채용 제안 건`, en: `Internal Audit: The Offer` },
+    text: { ko: `내부 감사팀이 징계 이력 "외부 채용 제안 수락 의사 표명 건"을 이유로 업무 기록 열람을 요청함. 첨부 목록 첫 줄은 그때 받은 명함의 사본임.`, en: `Internal Audit requests {name}'s work records, citing the disciplinary entry "expressed intent to accept an outside offer." The first attachment is a copy of that business card.` },
+    choices: [
+      { id: 'all', label: { ko: `자료를 전부 제출한다`, en: `Submit everything` }, outcomes: [
+        { p: 80, text: { ko: `사흘간 검토 후 "특이사항 없음" 확인. 채용 제안 건의 징계 이력은 말소됨.`, en: `Three days of review, then "no findings." The entry on the offer is struck.` }, effects: { trust: 10, mind: -5 }, clearFlags: ['reprimanded', 'common.offer_test'] },
+        { p: 20, text: { ko: `제안 이후의 외부 통화 기록까지 검토됨. 사소한 오류 두 건을 정정하고 종결됨.`, en: `Outside calls since the offer are reviewed too. Two minor errors are corrected, and the audit closes.` }, effects: { trust: 2, mind: -6 }, clearFlags: ['common.offer_test'] } ] },
+      { id: 'selected', label: { ko: `필요한 것만 제출한다`, en: `Submit only what is required` }, outcomes: [
+        { p: 50, text: { ko: `요청 범위 내라 수용됨. 명함 사본은 감사 기록에 남음.`, en: `Accepted as within scope. The card copy stays in the audit file.` }, effects: { mind: -3 }, clearFlags: ['common.offer_test'] },
+        { p: 50, text: { ko: `"그 회사와의 이후 접촉 여부"에 대한 추가 소명이 요청됨.`, en: `Further explanation is requested: "any later contact with that company."` }, effects: { trust: -8, mind: -4 }, clearFlags: ['common.offer_test'] } ] },
+      { id: 'extension', label: { ko: `정리 시간을 요청한다`, en: `Request time to organise` }, outcomes: [
+        { p: 100, text: { ko: `열흘 연장이 승인됨. 그동안 그 명함을 어디에 두었는지 떠올리려 애씀.`, en: `Ten days granted, spent trying to remember where that card ended up.` }, effects: { mind: -2, trust: 3 }, clearFlags: ['common.offer_test'] } ] },
     ] },
   { id: 'common.commendation', kind: 'major', roles: STAFF, weight: 8, once: false, sources: [],
     title: { ko: `분기 표창 후보`, en: `Commendation Candidate` },

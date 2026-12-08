@@ -132,7 +132,7 @@ export const EVENTS = [
     },
     choices: [
       { id: 'object', label: { ko: '이의를 제기한다', en: 'File an objection' }, outcomes: [
-        { p: 45, text: { ko: '이의가 수용되어 등급이 유지됨. 접근 등급이 한 단계 오르고 열람 특권이 늘어남.', en: 'The objection is upheld and the class stands. Access is raised a level and viewing privileges widen.' }, effects: { clearance: 1, trust: 10, mind: 3 } },
+        { p: 45, text: { ko: '이의가 수용되어 분류 등급은 유지됨. 접근 등급은 한 단계 오르고 열람 특권이 늘어남.', en: 'The objection is upheld and the class stands. Access is raised a level and viewing privileges widen.' }, effects: { clearance: 1, trust: 10, mind: 3 } },
         { p: 35, text: { ko: '이의서가 "근거 부족"으로 반려됨. 접수 도장 위에 같은 문장이 한 번 더 찍힘.', en: 'The objection is bounced as "insufficient grounds." The same phrase is stamped again over the receipt.' }, effects: { trust: -2, mind: -3 } },
         { p: 20, text: { ko: '이의가 세 번째로 접수되자 위원회가 "반복 청구"로 분류함. 접근 등급이 한 단계 내려감.', en: 'On the third filing, the committee labels it a "repeat claim." Access is lowered a level.' }, effects: { clearance: -1, trust: -4, exposure: 4 } } ] },
       { id: 'accept', label: { ko: '침묵으로 받아들인다', en: 'Accept it in silence' }, outcomes: [

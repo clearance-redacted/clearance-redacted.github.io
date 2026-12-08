@@ -48,8 +48,14 @@ export const ENDINGS = [
     roles: ['dclass', ...STAFF],
     name: { ko: '이탈', en: 'Deserted' },
     summary: {
-      ko: '대상은 재단 관리망을 벗어남. 추적 기록은 별도 문서로 관리됨.',
-      en: 'Subject has left Foundation oversight. Pursuit records are kept in a separate file.',
+      ko: '대상은 퇴직 절차와 기억소거를 거치지 않은 채 재단 관리망을 벗어남. 기억은 그대로 남아 있으며, 추적 기록은 별도 문서로 관리됨.',
+      en: 'Subject left Foundation oversight without completing separation or amnestic protocol. Memories remain intact. Pursuit records are kept in a separate file.',
+    },
+    summaryByRole: {
+      dclass: {
+        ko: '대상은 계약 만료와 기억소거를 거치지 않은 채 시설을 벗어남. 기억은 그대로 남아 있으며, 추적 기록은 별도 문서로 관리됨.',
+        en: 'Subject left the facility before contract expiry and without amnestics. Memories remain intact. Pursuit records are kept in a separate file.',
+      },
     },
   },
   {

@@ -1,5 +1,60 @@
 // 사건: director (CC BY-SA 3.0)
 
+// 감사 결과 통보. 감사단 도착(director.audit_visit)에서 나온 지적 사항을 결과서에 한 줄로 보여 준다.
+// 지적 사항마다 사건 하나(선택지는 같음). 한 판에 결과 통보는 한 번뿐이다(VERDICT_DONE).
+// 지적 표시가 없는 경우(이 표시가 생기기 전에 시작한 판)는 원래 사건 director.audit_verdict가 맡는다.
+const VERDICT_DONE = 'director.verdict_done';
+/** @type {[string, string, string][]} 지적 표시, 지적 사항(ko), 지적 사항(en) */
+const FINDINGS = [
+  ['director.finding_receipts', '영수증 철이 지나치게 정돈되어 있음', 'receipts filed suspiciously neatly'],
+  ['director.finding_coffee', '커피 구입비 항목 과다', 'excessive spending on coffee'],
+  ['director.finding_gaps', '사고 일지 공백 중 소명되지 않은 부분', 'unexplained gaps in the incident log'],
+  ['director.finding_dates', '사고 일지와 예산 장부의 날짜 불일치', 'incident log and budget ledger dates do not match'],
+  ['director.finding_delay', '감사 자료 제출 지연', 'late submission of audit materials'],
+];
+const VERDICT_CLEAR = ['director.audit_open', ...FINDINGS.map(([f]) => f)];
+
+/** @returns {import('../../src/engine/types.js').Choice[]} */
+function verdictChoices() {
+  return [
+    { id: 'attend', label: { ko: '성실히 면담에 응한다', en: 'Attend the interview in good faith' }, outcomes: [
+      { p: 60, text: { ko: '면담은 한 시간 만에 끝남. 결과서에 "개선 권고" 한 줄이 추가됨.', en: 'The interview lasts an hour. The report gains one line: "Improvement recommended."' }, effects: { trust: 5, mind: -3 }, setFlags: [VERDICT_DONE], clearFlags: VERDICT_CLEAR },
+      { p: 25, text: { ko: '면담이 길어져 밤을 넘김. 아침에 "이상 없음" 도장이 찍힘.', en: 'The interview runs overnight. By morning the stamp reads "No findings."' }, effects: { trust: 12, mind: -8 }, setFlags: ['commended', VERDICT_DONE], clearFlags: VERDICT_CLEAR },
+      { p: 15, text: { ko: '이사관직 해임이 의결됨. 인수인계서는 사흘 안에 제출해야 함.', en: 'Removal from the Site Director post is carried. A handover memo is due within three days.' }, end: 'DISMISSED' },
+    ] },
+    { id: 'counter', label: { ko: '반박 자료를 제출한다', en: 'Submit a rebuttal' }, outcomes: [
+      { p: 40, text: { ko: '반박이 받아들여짐. 감사관 한 명이 전출되었다는 소문이 돎.', en: 'The rebuttal is accepted. Rumour has it one auditor was reassigned.' }, effects: { trust: 8, mind: 3 }, setFlags: [VERDICT_DONE], clearFlags: VERDICT_CLEAR },
+      { p: 60, text: { ko: '반박 자료는 "참고용"으로 분류됨. 감사 결과는 유지됨.', en: 'The rebuttal is filed "for reference only." The findings stand.' }, effects: { trust: -10, mind: -6 }, setFlags: ['reprimanded', VERDICT_DONE], clearFlags: VERDICT_CLEAR },
+    ] },
+  ];
+}
+
+const VERDICT_TITLE = { ko: '감사 결과 통보', en: 'The Audit Verdict' };
+
+/** @type {import('../../src/engine/types.js').EventDef[]} */
+const AUDIT_VERDICTS = [
+  {
+    id: 'director.audit_verdict', kind: 'major', roles: ['director'], weight: 20, once: true, sources: [],
+    when: { flags: ['director.audit_open'], notFlags: [VERDICT_DONE, ...FINDINGS.map(([f]) => f)] },
+    title: VERDICT_TITLE,
+    text: {
+      ko: '감사 결과서가 도착함. 결론란은 비어 있고, 별지에 "면담을 요청함"이라고만 적혀 있음.',
+      en: 'The audit verdict arrives. The conclusion field is blank. An attached slip reads: "Interview requested."',
+    },
+    choices: verdictChoices(),
+  },
+  ...FINDINGS.map(([flag, ko, en]) => ({
+    id: `director.audit_verdict_${flag.slice('director.finding_'.length)}`, kind: /** @type {const} */ ('major'), roles: /** @type {import('../../src/engine/types.js').RoleId[]} */ (['director']), weight: 20, once: true, sources: [],
+    when: { flags: ['director.audit_open', flag], notFlags: [VERDICT_DONE] },
+    title: VERDICT_TITLE,
+    text: {
+      ko: `감사 결과서가 도착함. 지적 사항은 한 줄, "${ko}". 결론란은 비어 있고, 별지에 "면담을 요청함"이라고만 적혀 있음.`,
+      en: `The audit verdict arrives. One finding is listed: "${en}." The conclusion field is blank. An attached slip reads: "Interview requested."`,
+    },
+    choices: verdictChoices(),
+  })),
+];
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ── 소사건 ──
@@ -271,39 +326,20 @@ export const EVENTS = [
     },
     choices: [
       { id: 'ledger', label: { ko: '예산 장부를 먼저 내놓는다', en: 'Offer the budget ledger first' }, outcomes: [
-        { p: 70, text: { ko: '장부는 깨끗함. 감사관이 영수증 철이 지나치게 깔끔하다고 메모함.', en: 'The ledger is clean. The auditor notes the receipts are suspiciously tidy.' }, effects: { trust: 3, mind: -3 }, setFlags: ['director.audit_open'] },
-        { p: 30, text: { ko: '커피 항목이 문제가 됨. 해명에 한 시간이 걸림.', en: 'The coffee line draws questions. The explanation takes an hour.' }, effects: { trust: -4, mind: -4 }, setFlags: ['director.audit_open'] },
+        { p: 70, text: { ko: '장부는 깨끗함. 감사관이 영수증 철이 지나치게 깔끔하다고 메모함.', en: 'The ledger is clean. The auditor notes the receipts are suspiciously tidy.' }, effects: { trust: 3, mind: -3 }, setFlags: ['director.audit_open', 'director.finding_receipts'] },
+        { p: 30, text: { ko: '커피 항목이 문제가 됨. 해명에 한 시간이 걸림.', en: 'The coffee line draws questions. The explanation takes an hour.' }, effects: { trust: -4, mind: -4 }, setFlags: ['director.audit_open', 'director.finding_coffee'] },
       ] },
       { id: 'log', label: { ko: '사고 일지를 먼저 내놓는다', en: 'Offer the incident log first' }, outcomes: [
-        { p: 55, text: { ko: '일지의 공백 3곳이 소명됨. 나머지 공백은 "추후 소명"으로 처리됨.', en: 'Three gaps in the log are explained. The rest are marked "to follow."' }, effects: { trust: 2, mind: -5 }, setFlags: ['director.audit_open'] },
-        { p: 45, text: { ko: '일지와 장부의 날짜가 서로 어긋남이 발견됨.', en: 'The dates in the log and the ledger do not agree.' }, effects: { trust: -7, mind: -6 }, setFlags: ['director.audit_open', 'watched'] },
+        { p: 55, text: { ko: '일지의 공백 3곳이 소명됨. 나머지 공백은 "추후 소명"으로 처리됨.', en: 'Three gaps in the log are explained. The rest are marked "to follow."' }, effects: { trust: 2, mind: -5 }, setFlags: ['director.audit_open', 'director.finding_gaps'] },
+        { p: 45, text: { ko: '일지와 장부의 날짜가 서로 어긋남이 발견됨.', en: 'The dates in the log and the ledger do not agree.' }, effects: { trust: -7, mind: -6 }, setFlags: ['director.audit_open', 'director.finding_dates', 'watched'] },
       ] },
       { id: 'stall', label: { ko: '서류 정리를 이유로 지연시킨다', en: 'Stall for "document organization"' }, outcomes: [
-        { p: 50, text: { ko: '사흘을 벎. 감사관들은 사흘 동안 식당 메뉴만 평가함.', en: 'Three days gained. The auditors spend them grading the cafeteria.' }, effects: { mind: 4, trust: -4 }, setFlags: ['director.audit_open'] },
-        { p: 50, text: { ko: '지연 사실이 감사 보고서의 첫 문단에 오름.', en: 'The delay appears in the first paragraph of the audit report.' }, effects: { trust: -10, mind: -3 }, setFlags: ['director.audit_open', 'reprimanded'] },
+        { p: 50, text: { ko: '사흘을 벎. 감사관들은 사흘 동안 식당 메뉴만 평가함.', en: 'Three days gained. The auditors spend them grading the cafeteria.' }, effects: { mind: 4, trust: -4 }, setFlags: ['director.audit_open', 'director.finding_delay'] },
+        { p: 50, text: { ko: '지연 사실이 감사 보고서의 첫 문단에 오름.', en: 'The delay appears in the first paragraph of the audit report.' }, effects: { trust: -10, mind: -3 }, setFlags: ['director.audit_open', 'director.finding_delay', 'reprimanded'] },
       ] },
     ],
   },
-  {
-    id: 'director.audit_verdict', kind: 'major', roles: ['director'], weight: 14, once: true, sources: [],
-    when: { flags: ['director.audit_open'] },
-    title: { ko: '감사 결과 통보', en: 'The Audit Verdict' },
-    text: {
-      ko: '감사 결과서가 도착함. 결론란은 비어 있고, 별지에 "면담을 요청함"이라고만 적혀 있음.',
-      en: 'The audit verdict arrives. The conclusion field is blank. An attached slip reads: "Interview requested."',
-    },
-    choices: [
-      { id: 'attend', label: { ko: '성실히 면담에 응한다', en: 'Attend the interview in good faith' }, outcomes: [
-        { p: 60, text: { ko: '면담은 한 시간 만에 끝남. 결과서에 "개선 권고" 한 줄이 추가됨.', en: 'The interview lasts an hour. The report gains one line: "Improvement recommended."' }, effects: { trust: 5, mind: -3 }, clearFlags: ['director.audit_open'] },
-        { p: 25, text: { ko: '면담이 길어져 밤을 넘김. 아침에 "이상 없음" 도장이 찍힘.', en: 'The interview runs overnight. By morning the stamp reads "No findings."' }, effects: { trust: 12, mind: -8 }, setFlags: ['commended'], clearFlags: ['director.audit_open'] },
-        { p: 15, text: { ko: '이사관직 해임이 의결됨. 인수인계서는 사흘 안에 제출해야 함.', en: 'Removal from the Site Director post is carried. A handover memo is due within three days.' }, end: 'DISMISSED' },
-      ] },
-      { id: 'counter', label: { ko: '반박 자료를 제출한다', en: 'Submit a rebuttal' }, outcomes: [
-        { p: 40, text: { ko: '반박이 받아들여짐. 감사관 한 명이 전출되었다는 소문이 돎.', en: 'The rebuttal is accepted. Rumour has it one auditor was reassigned.' }, effects: { trust: 8, mind: 3 }, clearFlags: ['director.audit_open'] },
-        { p: 60, text: { ko: '반박 자료는 "참고용"으로 분류됨. 감사 결과는 유지됨.', en: 'The rebuttal is filed "for reference only." The findings stand.' }, effects: { trust: -10, mind: -6 }, setFlags: ['reprimanded'], clearFlags: ['director.audit_open'] },
-      ] },
-    ],
-  },
+  ...AUDIT_VERDICTS,
   {
     id: 'director.press_followup', kind: 'major', roles: ['director'], weight: 12, once: true, sources: [],
     when: { flags: ['director.press_watching'] },

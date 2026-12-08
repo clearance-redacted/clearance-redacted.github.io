@@ -61,6 +61,9 @@ export const EVENTS = [
     text: { ko: '취재 시절의 습관으로 현지인에게 말을 걸어 얻은 정보가 보고서에 도움이 됨.', en: 'Old reporter habits pay off: a chat with a local yields a useful line for the report.' },
     outcomes: [{ p: 100, effects: { trust: 3 } }] },
 
+  { id: 'field.well_tape', kind: 'minor', roles: ['field'], when: { flags: ['field.lead'] }, weight: 20, once: false, sources: [],
+    text: { ko: '우물 녹음 테이프의 분석 순번이 한 칸 앞당겨짐. 재생하면 여전히 잡음뿐임.', en: 'The well recording moves up one place in the analysis queue. Played back, it is still only static.' },
+    outcomes: [{ p: 100, effects: { mind: -1 } }] },
   // ───────────── 큰 사건 ─────────────
   { id: 'field.cover_cracks', kind: 'major', roles: ['field'], weight: 12, once: false, sources: [],
     title: { ko: '위장 신분의 허점', en: 'Cracks in the Cover' },
@@ -98,9 +101,9 @@ export const EVENTS = [
         { p: 100, text: { ko: '다음 일정으로 이동함. 우물에 대한 소문은 옆 마을에서도 들림.', en: 'On to the next task. The same well rumor reaches the neighboring village.' },
           effects: { mind: 3, trust: -3 } } ] } ] },
 
-  { id: 'field.rumor_payoff', kind: 'major', roles: ['field'], when: { flags: ['field.lead'] }, weight: 22, once: false, sources: [],
+  { id: 'field.rumor_payoff', kind: 'major', roles: ['field'], when: { flags: ['field.lead'] }, weight: 30, once: false, sources: [],
     title: { ko: '단서의 끝', en: 'End of the Trail' },
-    text: { ko: '음향 기록의 잡음을 분석하자 {{3|특정 도로명}}이 반복됨. 현지 지부는 인력이 없다고 함. 도로명은 우물에서 이십 분 거리임.', en: 'Analysis of the static shows a repeating {{3|street name}}. The local office has no one to spare. The street is twenty minutes from the well.' },
+    text: { ko: '예전에 "노래하는 우물"에서 녹음한 잡음의 분석 결과가 나옴. 잡음 속에서 {{3|특정 도로명}}이 반복됨. 현지 지부는 인력이 없다고 함. 도로명은 우물에서 이십 분 거리임.', en: 'Analysis finally comes back on the static recorded at the "singing well." It hides a repeating {{3|street name}}. The local office has no one to spare. The street is twenty minutes from the well.' },
     choices: [
       { id: 'go_alone', label: { ko: '단독으로 가 본다', en: 'Go alone' }, outcomes: [
         { p: 40, text: { ko: '은닉 장소를 확인함. 수용팀이 파견되고 보안 등급 상향이 결재됨.', en: 'Hiding place confirmed. A containment team is dispatched and a clearance upgrade is approved.' },
@@ -175,7 +178,7 @@ export const EVENTS = [
           effects: { mind: -9, health: -4 } },
         { p: 15, text: { ko: '예비 시각에도 연락 없음. 마지막 확인 기록은 안전 가옥 현관임. 실종 처리됨.', en: 'No contact at the backup time either. Last log: front door of the safe house. Filed as missing.' }, end: 'MIA' } ] },
       { id: 'pull_out', label: { ko: '독자적으로 철수한다', en: 'Withdraw on your own' }, outcomes: [
-        { p: 70, text: { ko: '철수에 성공함. 절차 위반 경위서 한 장을 쓰고 신뢰 평가는 유지됨.', en: 'Withdrawal succeeds. One procedural-violation statement is written; the trust rating holds.' },
+        { p: 70, text: { ko: '철수에 성공함. 절차 위반 경위서 한 장을 썼고, 신뢰 평가는 조금 깎이는 데 그침.', en: 'Withdrawal succeeds. One procedural-violation statement is written; the trust rating takes only a small hit.' },
           effects: { trust: -4, mind: 2 } },
         { p: 30, text: { ko: '철수 과정에서 조직원과 마주침. 위장이 노출되어 작전이 종료됨.', en: 'A group member spots {name} on the way out. The cover is blown and the operation ends.' },
           effects: { trust: -10, mind: -6 }, setFlags: ['reprimanded'] } ] } ] },
