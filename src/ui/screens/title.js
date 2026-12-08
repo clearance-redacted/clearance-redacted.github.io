@@ -7,6 +7,7 @@ import { roleOf } from '../../engine/conditions.js';
 import { loadEndings, loadRoles, loadCurrent, clearCurrent, newSaveId } from '../records.js';
 import { topbar, statMeters } from './common.js';
 import { feedbackLink } from '../feedback.js';
+import { countEvent } from '../analytics.js';
 import { personName, nationalityName, codenameOf, roleName, backgroundName, ageLabel, formatOdds, abilityOf, anomalyFacts, realAnomaly, sourceShort, runSummary } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -238,6 +239,7 @@ export function renderAssign(app, params) {
               // 이어 할 수 있는 다른 판이 저장돼 있으면 덮어쓸지 묻는다(열 수 없는 저장본은 묻지 않고 덮어씀).
               const cur = savedRun(app);
               if (cur && !app.confirm('resume.overwriteConfirm', { file: cur.summary })) return;
+              countEvent('start');
               app.go({ name: 'play', run, saveId: newSaveId() });
             },
           },

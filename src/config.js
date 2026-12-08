@@ -10,3 +10,14 @@ export const FEEDBACK = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLSdyN7HUQNcIwU_4GcCOlDs3ifQTniE-7K1xHpeGotVrmq-9fw/viewform',
   runField: 'entry.1604649969',
 };
+
+/**
+ * 방문 집계(직접 만든 Cloudflare Worker, `worker/`). `endpoint`가 비어 있으면 아무것도 보내지 않는다.
+ * - endpoint: 집계 서버 주소(`https://clearance-counter.<계정>.workers.dev`, 끝의 `/` 없이)
+ * - host: 이 주소에서 열렸을 때만 센다(개발·미리 보기·다른 곳에 올린 사본은 세지 않음)
+ * 무엇을 보내는지는 `src/ui/analytics.js`, 서버와 배포는 `docs/analytics.md`.
+ */
+export const ANALYTICS = {
+  endpoint: 'https://clearance-counter.clearance-counter.workers.dev',
+  host: 'clearance-redacted.github.io',
+};

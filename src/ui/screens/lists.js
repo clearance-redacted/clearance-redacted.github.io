@@ -5,6 +5,7 @@ import { ARCHIVE_LIMIT } from '../storage.js';
 import { loadArchive, loadEndings, loadRoles, loadAnomalies, clearRecords } from '../records.js';
 import { topbar } from './common.js';
 import { feedbackLink } from '../feedback.js';
+import { countingOn } from '../analytics.js';
 import { roleName, tenureLabel, creditLine, personName, blackout } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -135,7 +136,7 @@ export function renderCredits(app) {
       h('p', null, t('credits.codeLicense')),
       h('p', null, t('credits.unofficial')),
       h('p', null, t('credits.images')),
-      h('p', { class: 'small muted' }, t('credits.privacy')),
+      h('p', { class: 'small muted', 'data-testid': 'privacy' }, t(countingOn() ? 'credits.privacyCount' : 'credits.privacy')),
       ...(feedback
         ? [
             h('h3', { class: 'section-title' }, t('credits.feedback')),

@@ -6,6 +6,7 @@ import { roleOf } from '../../engine/conditions.js';
 import { recordRun, saveCurrent, clearCurrent, newSaveId } from '../records.js';
 import { topbar, statMeters } from './common.js';
 import { SPEED_MS, HOLD_MS, autoWaitMs, resultWaitMs } from '../timing.js';
+import { countEvent } from '../analytics.js';
 import { timeLabel, ageLabel, entryTexts, deltaLabel, varsFor, sourceShort, codenameOf, personName, endingSummary, otherSources } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -395,6 +396,7 @@ export function renderPlay(app, params) {
   function afterChange() {
     const s = params.run;
     if (s.ended) {
+      countEvent('end'); // 판이 막 끝난 순간에만(끝난 화면을 언어 전환으로 다시 그릴 때는 세지 않음)
       onEnded();
       return;
     }

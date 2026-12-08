@@ -153,6 +153,8 @@ export const STRINGS = {
   'dossier.new': { ko: '새 파일', en: 'New file' },
   'dossier.same': { ko: '같은 파일 다시', en: 'Replay this file' },
   'dossier.archive': { ko: '보관소', en: 'Archive' },
+  'count.off': { ko: '이 브라우저는 이제 방문 집계에서 빠짐.', en: 'This browser is now excluded from visit counts.' },
+  'count.on': { ko: '이 브라우저를 다시 방문 집계에 넣음.', en: 'This browser is counted again.' },
   'feedback.send': { ko: '의견 보내기', en: 'Send feedback' },
   'feedback.run': { ko: '이 파일에 대한 의견 보내기', en: 'Send feedback on this file' },
   'feedback.note': { ko: '소감, 버그, 어색한 문장은 익명 설문지로 받음.', en: 'Thoughts, bugs and awkward wording are welcome through an anonymous form.' },
@@ -207,6 +209,10 @@ export const STRINGS = {
   'credits.feedbackPrivacy': {
     ko: '"의견 보내기"를 누르면 Google 설문지가 새 창으로 열림. 인사 기록에서 열면 파일 번호·신분·엔딩·언어가 미리 채워지며, 보내기 전에 지울 수 있음.',
     en: '"Send feedback" opens a Google Form in a new tab. When opened from a personnel file, the form is pre-filled with the file number, role, ending and language, which can be deleted before sending.',
+  },
+  'credits.privacyCount': {
+    ko: '기록은 이 브라우저의 저장소에만 남음. 방문 수를 세려고 이 게임 전용 집계 서버(Cloudflare)에 페이지를 열 때와 판을 시작·종료할 때 짧은 신호를 보냄. 신호에는 오늘·처음 온 방문인지(이 브라우저에 남긴 방문 날짜로 판단), 공유 링크로 왔는지, 화면 언어만 담김. 서버는 나라별·날짜별 합계만 남기며 IP 주소, 쿠키, 식별자는 저장하거나 쓰지 않음. 이 브라우저를 집계에서 빼려면 주소 끝에 ?count=off를 붙여 한 번 열면 됨.',
+    en: 'Records stay in this browser\'s storage only. To count visits, the game sends a short signal to its own counter (on Cloudflare) when the page is opened and when a file is opened or closed. The signal says only whether this is the first visit today or ever (judged from visit dates kept in this browser), whether it came from a shared link, and the interface language. The counter keeps daily totals by country and nothing else: no IP addresses, cookies or identifiers are stored or used. To exclude this browser, open the game once with ?count=off at the end of the address.',
   },
   'credits.privacy': {
     ko: '외부 서버로 아무것도 보내지 않음. 기록은 이 브라우저의 저장소에만 남음.',

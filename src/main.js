@@ -9,6 +9,7 @@ import { renderTitle, renderAssign } from './ui/screens/title.js';
 import { renderPlay } from './ui/screens/play.js';
 import { renderDossier } from './ui/screens/dossier.js';
 import { renderArchive, renderCollection, renderCredits } from './ui/screens/lists.js';
+import { applyCountParam, countVisit } from './ui/analytics.js';
 
 /** @typedef {import('./ui/screens/common.js').App} App */
 /** @typedef {import('./ui/screens/common.js').Screen} Screen */
@@ -64,9 +65,14 @@ const app = {
 };
 
 function clearRunParams() {
+  dropParams(['seed', 'role', 'scp']);
+}
+
+/** @param {string[]} keys 주소에서 지울 매개변수(나머지, 예: lang은 남긴다) */
+function dropParams(keys) {
   const q = new URLSearchParams(location.search);
-  if (!['seed', 'role', 'scp'].some((k) => q.has(k))) return;
-  for (const k of ['seed', 'role', 'scp']) q.delete(k);
+  if (!keys.some((k) => q.has(k))) return;
+  for (const k of keys) q.delete(k);
   const rest = q.toString();
   history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
 }
@@ -132,4 +138,10 @@ const scpId = /^\d{3,4}$/.test(urlScp) ? `scp-${urlScp}` : urlScp;
 const forceAnomaly = (!forceRole || forceRole === 'scp') && (scpId === 'original' || CONTENT.anomalies.some((a) => a.id === scpId)) ? scpId : null;
 if (forceAnomaly) forceRole = 'scp';
 if (urlSeed || forceRole) current = { name: 'assign', seed: urlSeed ?? makeSeed(), forceRole, forceAnomaly };
+// ?count=off|on: 이 브라우저를 방문 집계에서 빼거나 되돌린다. 처리한 뒤 주소에서 지운다.
+const countChange = applyCountParam(params.get('count'));
+dropParams(['count']);
 render();
+if (countChange) app.toast(app.t(countChange === 'off' ? 'count.off' : 'count.on'));
+// 방문 1번(공유 링크로 들어왔는지만 구분). 설정이 없거나 공개 주소가 아니면 아무것도 보내지 않는다.
+countVisit(!!urlSeed, app.lang);
