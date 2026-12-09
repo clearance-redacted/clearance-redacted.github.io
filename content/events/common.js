@@ -303,7 +303,7 @@ export const EVENTS = [
     ] },
   { id: 'common.commendation', kind: 'major', roles: STAFF, weight: 8, once: false, sources: [],
     title: { ko: `분기 표창 후보`, en: `Commendation Candidate` },
-    text: { ko: `지난 분기에 처리한 건이 우수 사례로 추천됨. 표창장 서식은 있으나 인쇄용 잉크는 없다고 함.`, en: `Last quarter's case is recommended as an example of good work. The certificate template exists. The printer ink does not.` },
+    text: { ko: `지난 분기에 동료와 둘이 나눠 맡은 부서 문서 보존 기한 정리 건이 우수 사례로 추천됨. 추천서에는 {name} 이름만 올라 있음. 표창장 서식은 있으나 인쇄용 잉크는 없다고 함.`, en: `Last quarter's records-retention cleanup, split between {name} and a colleague, is recommended as an example of good work. Only {name} is named on the nomination. The certificate template exists. The printer ink does not.` },
     choices: [
       { id: 'accept', label: { ko: `표창을 받는다`, en: `Accept the award` }, outcomes: [
         { p: 100, text: { ko: `약식 시상식이 열림. 표창장은 복사지에 출력되었고 서명은 직접 해야 했음.`, en: `A short ceremony. The certificate is printed on copy paper. The recipient is asked to sign it as well.` }, effects: { trust: 10, mind: 6 }, setFlags: ['commended'] } ] },

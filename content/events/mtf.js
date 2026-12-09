@@ -105,11 +105,11 @@ export const EVENTS = [
     choices: [
       { id: 'regroup', label: { ko: '출입구로 돌아가 재집결한다', en: 'Fall back and regroup' }, outcomes: [
         { p: 75, text: { ko: '출입구에서 전원이 집결함. 수색은 중단되고 다음 날 재개됨.', en: 'The team regroups at the entrance. Search suspended and resumed the next day.' }, effects: { trust: 3, mind: -2 } },
-        { p: 25, text: { ko: '한 명이 집결하지 않음. 조사가 이어졌으나 위치를 확인하지 못해 실종 처리됨.', en: 'One operative fails to regroup. Search continues, location unconfirmed; filed as missing.' }, end: 'MIA' }] },
+        { p: 25, text: { ko: '나머지 두 대원은 제시간에 출입구로 돌아옴. {name} 한 명만 집결하지 않음. 조사가 이어졌으나 위치를 확인하지 못해 실종 처리됨.', en: 'The other two operatives reach the entrance on time. {name} alone fails to regroup. Search continues, location unconfirmed; filed as missing.' }, end: 'MIA' }] },
       { id: 'explore', label: { ko: '새 통로를 탐색한다', en: 'Explore the new passage' }, outcomes: [
         { p: 45, text: { ko: '통로 끝에서 물품 보관소가 발견됨. 분류 번호는 지워져 있음.', en: 'The passage ends in a storage room. Its classification number has been scraped off.' }, effects: { trust: 10, exposure: 8 }, setFlags: ['commended'] },
         { p: 35, text: { ko: '통로가 닫히며 상당 시간 고립됨. 복귀한 대원은 정신 상태 확인을 받음.', en: 'The passage seals and the operative is cut off for hours. Back, they get a mental-state check.' }, effects: { mind: -10, exposure: 6 } },
-        { p: 20, text: { ko: '통로 진입 후 신호가 회복되지 않음. 수색이 종료되고 실종으로 분류됨.', en: 'No signal after entering the passage. Search ends; classified missing.' }, end: 'MIA' }] },
+        { p: 20, text: { ko: '통로 진입 후 신호가 회복되지 않음. 나머지 두 대원은 출입구로 복귀함. 돌아오지 않은 신호는 {name} 하나뿐임. 실종으로 분류됨.', en: 'No signal after entering the passage. The other two operatives make it back to the entrance. Only {name} never does. Classified missing.' }, end: 'MIA' }] },
       { id: 'beacon', label: { ko: '신호탄을 올리고 대기한다', en: 'Fire a flare and wait' }, outcomes: [
         { p: 100, text: { ko: '신호탄을 본 팀이 한 시간 안에 합류함. 소모품 청구서가 별도로 작성됨.', en: 'Another team spots the flare and links up within the hour. A separate consumables claim is filed.' }, effects: { trust: 2, mind: -2 } }] }] },
   { id: 'mtf.friend_lost', kind: 'major', roles: ['mtf'], when: { flags: ['mtf.squadmate'], minTurn: 8 }, weight: 15, once: true, sources: [],

@@ -24,6 +24,41 @@ function silentPostChoices(again) {
   ];
 }
 
+/**
+ * 격리실 경보의 선택지(세 경보 사건이 같이 쓴다). mark가 있으면 모든 결과에 그 표시를 남겨 다음 경보가 지난번을 짚게 한다.
+ * steady는 세 번째부터: 개방 신호가 깜박이지 않고 유지되는 경보라 실제로 문이 열려 있을 가능성이 크다(단서와 결과를 맞춤).
+ * 첫 경보(security.containment_alarm)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @param {string | null} mark
+ * @param {boolean} steady
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function cellAlarmChoices(mark, steady) {
+  /** @type {import('../../src/engine/types.js').Choice[]} */
+  const choices = steady ? [
+    { id: 'enter', label: { ko: '직접 진입해 확인한다', en: 'Enter and check' }, outcomes: [
+      { p: 35, text: { ko: '문은 닫혀 있었음. 센서 접점이 녹아 붙어 신호가 꺼지지 않았던 것으로 판명됨. 접점 교체 요청서를 씀.', en: 'The door is shut. A fused sensor contact had kept the signal on. {name} files a replacement request.' }, effects: { trust: 6, mind: 2 } },
+      { p: 40, adj: [{ if: { traits: ['reckless'] }, add: 10 }], text: { ko: '문은 실제로 열려 있었음. 재격리 중 충격을 받아 의무실로 이송됨.', en: 'The door really is open. Impact during re-containment; transferred to the infirmary.' }, effects: { health: -15, trust: 10, exposure: 5 }, setFlags: ['injured', 'commended'] },
+      { p: 25, text: { ko: '진입 직후 통신이 끊김. 이후 생체 신호 소실이 확인됨. 문은 처음부터 열려 있었던 것으로 기록됨.', en: 'Comms drop on entry. Loss of vital signs confirmed afterward. The log notes the door had been open from the start.' }, end: 'DECEASED' }] },
+    { id: 'wait', label: { ko: '증원이 올 때까지 대기한다', en: 'Wait for backup' }, outcomes: [
+      { p: 65, text: { ko: '증원과 함께 진입함. 문은 실제로 열려 있었고 개체는 문턱 안쪽에 있었음. 4인 재격리로 기록됨.', en: 'Backup arrives; the team goes in together. The door really is open, the occupant just inside it. Logged as a four-person re-containment.' }, effects: { trust: 8, exposure: 3 } },
+      { p: 35, text: { ko: '대기 중 격리실 소음이 점점 커짐. 재격리는 증원이 마쳤고, 상부는 "초동 지연"으로 평가함.', en: 'The noise from the cell grows during the wait. Backup completes re-containment; command rates it "delayed initial response."' }, effects: { trust: -6, mind: -5, exposure: 4 } }] },
+    { id: 'lock', label: { ko: '구역을 봉쇄하고 지시를 기다린다', en: 'Seal the zone, await orders' }, outcomes: [
+      { p: 100, text: { ko: '봉쇄 후 조사한 결과 문이 실제로 열려 있었음. 개체는 봉쇄선 안쪽에서 재격리됨. 이번 해제에는 서명 여섯 개가 필요했음.', en: 'The door really was open. The occupant is re-contained inside the cordon. Lifting the seal takes six signatures this time.' }, effects: { trust: 8, mind: -2 } }] },
+  ] : [
+    { id: 'enter', label: { ko: '직접 진입해 확인한다', en: 'Enter and check' }, outcomes: [
+      { p: 55, text: { ko: '문은 닫혀 있었고 센서 배선 불량으로 판명됨. 보고서에 "이상 없음"이라 적음.', en: 'Door is shut; wiring fault. Report reads "no anomaly."' }, effects: { trust: 6, mind: 2 } },
+      { p: 30, adj: [{ if: { traits: ['reckless'] }, add: 10 }], text: { ko: '실내 개체가 이동한 흔적 있음. 재격리 중 충격을 받아 의무실로 이송됨.', en: 'Signs the occupant moved. Impact during re-containment; transferred to the infirmary.' }, effects: { health: -15, trust: 10, exposure: 5 }, setFlags: ['injured', 'commended'] },
+      { p: 15, text: { ko: '진입 직후 통신이 끊김. 이후 생체 신호 소실이 확인됨.', en: 'Comms drop on entry. Loss of vital signs confirmed afterward.' }, end: 'DECEASED' }] },
+    { id: 'wait', label: { ko: '증원이 올 때까지 대기한다', en: 'Wait for backup' }, outcomes: [
+      { p: 70, text: { ko: '증원 도착 후 팀이 함께 진입함. 이상은 없었고 절차 준수가 기록됨.', en: 'Backup arrives; the team enters together. Nothing found. Procedure compliance noted.' }, effects: { trust: 5 } },
+      { p: 30, text: { ko: '대기 중 격리실에서 소음이 발생함. 상부는 "초동 지연"으로 평가함.', en: 'Noise from the cell during the wait. Command rates it "delayed initial response."' }, effects: { trust: -8, mind: -5, exposure: 3 } }] },
+    { id: 'lock', label: { ko: '구역을 봉쇄하고 지시를 기다린다', en: 'Seal the zone, await orders' }, outcomes: [
+      { p: 100, text: { ko: '봉쇄 후 조사한 결과 센서 오류로 확인됨. 봉쇄 해제에는 서명 네 개가 필요했음.', en: 'Sealed; investigation finds a sensor error. Lifting the seal takes four signatures.' }, effects: { trust: 4, mind: -2 } }] },
+  ];
+  if (mark) for (const c of choices) for (const o of c.outcomes) if (!o.end) o.setFlags = [...(o.setFlags ?? []), mark];
+  return choices;
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ───────────── 소사건 ─────────────
@@ -80,19 +115,19 @@ export const EVENTS = [
         { p: 45, text: { ko: '방문자가 {{2|연구동 B-2 층}}에서 발견됨. 경위서 작성 지시가 내려옴.', en: 'Visitor is found on {{2|Level B-2}} of the research wing. An incident statement is ordered.' }, effects: { trust: -15, mind: -5 }, setFlags: ['reprimanded'] }] },
       { id: 'escalate', label: { ko: '당직 사령에게 보고한다', en: 'Escalate to the duty officer' }, outcomes: [
         { p: 100, text: { ko: '당직 사령이 사십 분 뒤 도착해 같은 질문을 반복함. 방문자는 그사이 커피를 마심.', en: 'The duty officer arrives forty minutes later and asks the same questions. The visitor finishes a coffee meanwhile.' }, effects: { trust: 3, mind: -3 } }] }] },
-  { id: 'security.containment_alarm', kind: 'major', roles: ['security'], weight: 10, once: false, sources: [],
+  { id: 'security.containment_alarm', kind: 'major', roles: ['security'], when: { notFlags: ['security.cell_alarm_seen'] }, weight: 10, once: false, sources: [],
     title: { ko: '격리실 경보', en: 'Cell Alarm' },
     text: { ko: '{{2|C-14 격리실}} 도어 센서가 개방 상태를 표시함. 원격 확인은 불가함. {name:이} 가장 가까운 근무자임.', en: 'The door sensor on {{2|Cell C-14}} reads "open." Remote check unavailable. {name} is the nearest officer on duty.' },
-    choices: [
-      { id: 'enter', label: { ko: '직접 진입해 확인한다', en: 'Enter and check' }, outcomes: [
-        { p: 55, text: { ko: '문은 닫혀 있었고 센서 배선 불량으로 판명됨. 보고서에 "이상 없음"이라 적음.', en: 'Door is shut; wiring fault. Report reads "no anomaly."' }, effects: { trust: 6, mind: 2 } },
-        { p: 30, adj: [{ if: { traits: ['reckless'] }, add: 10 }], text: { ko: '실내 개체가 이동한 흔적 있음. 재격리 중 충격을 받아 의무실로 이송됨.', en: 'Signs the occupant moved. Impact during re-containment; transferred to the infirmary.' }, effects: { health: -15, trust: 10, exposure: 5 }, setFlags: ['injured', 'commended'] },
-        { p: 15, text: { ko: '진입 직후 통신이 끊김. 이후 생체 신호 소실이 확인됨.', en: 'Comms drop on entry. Loss of vital signs confirmed afterward.' }, end: 'DECEASED' }] },
-      { id: 'wait', label: { ko: '증원이 올 때까지 대기한다', en: 'Wait for backup' }, outcomes: [
-        { p: 70, text: { ko: '증원 도착 후 팀이 함께 진입함. 이상은 없었고 절차 준수가 기록됨.', en: 'Backup arrives; the team enters together. Nothing found. Procedure compliance noted.' }, effects: { trust: 5 } },
-        { p: 30, text: { ko: '대기 중 격리실에서 소음이 발생함. 상부는 "초동 지연"으로 평가함.', en: 'Noise from the cell during the wait. Command rates it "delayed initial response."' }, effects: { trust: -8, mind: -5, exposure: 3 } }] },
-      { id: 'lock', label: { ko: '구역을 봉쇄하고 지시를 기다린다', en: 'Seal the zone, await orders' }, outcomes: [
-        { p: 100, text: { ko: '봉쇄 후 조사한 결과 센서 오류로 확인됨. 봉쇄 해제에는 서명 네 개가 필요했음.', en: 'Sealed; investigation finds a sensor error. Lifting the seal takes four signatures.' }, effects: { trust: 4, mind: -2 } }] }] },
+    choices: cellAlarmChoices('security.cell_alarm_seen', false) },
+  // 두 번째 경보는 지난번처럼 신호가 깜박이고, 세 번째부터는 신호가 유지된다(실제 개방일 가능성이 큼).
+  { id: 'security.containment_alarm_again', kind: 'major', roles: ['security'], when: { flags: ['security.cell_alarm_seen'], notFlags: ['security.cell_alarm_twice'] }, weight: 10, once: false, sources: [],
+    title: { ko: '다시 울린 격리실 경보', en: 'Cell Alarm, Again' },
+    text: { ko: '{{2|C-14 격리실}} 도어 센서가 다시 개방 상태를 표시함. 신호는 지난번처럼 몇 초 간격으로 깜박임. 원격 확인은 이번에도 불가하고, 가장 가까운 근무자 역시 {name}임.', en: 'The door sensor on {{2|Cell C-14}} reads "open" again. The signal flickers every few seconds, as it did last time. Remote check is still unavailable, and {name} is, again, the nearest officer on duty.' },
+    choices: cellAlarmChoices('security.cell_alarm_twice', false) },
+  { id: 'security.containment_alarm_more', kind: 'major', roles: ['security'], when: { flags: ['security.cell_alarm_twice'] }, weight: 8, once: false, sources: [],
+    title: { ko: '세 번째 격리실 경보', en: 'Cell Alarm, Third Time' },
+    text: { ko: '{{2|C-14 격리실}} 도어 센서가 세 번째로 개방 상태를 표시함. 앞의 두 번과 달리 이번엔 신호가 깜박이지 않고 계속 유지됨. 원격 확인은 불가함. {name:이} 가장 가까운 근무자임.', en: 'The door sensor on {{2|Cell C-14}} reads "open" for the third time. Unlike the last two, the signal does not flicker; it holds steady. Remote check unavailable. {name} is the nearest officer on duty.' },
+    choices: cellAlarmChoices(null, true) },
   { id: 'security.canteen_standoff', kind: 'major', roles: ['security'], weight: 10, once: false, sources: [],
     title: { ko: '식당 배식구 점거', en: 'Serving Line Standoff' },
     text: { ko: '{{1|제2식당}} 배식구에서 직원 두 팀이 줄 순서를 놓고 대치함. 한 명이 식판을 든 채 물러서지 않음. 중재는 {name:이} 맡음.', en: 'Two staff teams face off over place in line at {{1|Canteen 2}}. One holds a tray and will not step back. {name} is assigned to mediate.' },

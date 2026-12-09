@@ -169,20 +169,37 @@ export const EVENTS = [
         { p: 100, text: { ko: '전화번호를 폐기함. 경위서에 "자진 종료"로 기재됨.', en: 'Number discarded. The file records "voluntarily ended."' },
           effects: { trust: -3, mind: 4 }, clearFlags: ['field.contact'] } ] } ] },
 
-  { id: 'field.deep_cover_lost', kind: 'major', roles: ['field'], weight: 10, once: false, sources: [],
+  // 잠입 중 두절은 두 갈래: 예비 연락망이 살아 있다는 기록이 있으면(이 사건) 기다리는 편이, 기록이 비어 있으면(deep_cover_dark) 철수하는 편이 안전하다.
+  { id: 'field.deep_cover_lost', kind: 'major', roles: ['field'], weight: 6, once: false, sources: [],
     title: { ko: '잠입 중 두절', en: 'Silence Under Cover' },
-    text: { ko: '{{2|항구 도시}}의 조직에 잠입 3주째. 정기 연락 시각에 연락 수단이 사라짐. 안전 가옥 열쇠만 주머니에 남음.', en: 'Three weeks undercover with a group in {{2|a port city}}. At the scheduled check-in, the contact channel is gone. All that remains is the safe house key.' },
+    text: { ko: '{{2|항구 도시}}의 조직에 잠입 3주째. 정기 연락 시각에 연락 수단이 사라짐. 안전 가옥 열쇠만 주머니에 남음. 안전 가옥 연락 대장에는 예비 연락망이 어젯밤 정시에 응답한 기록이 있음.', en: 'Three weeks undercover with a group in {{2|a port city}}. At the scheduled check-in, the contact channel is gone. All that remains is the safe house key. The safe-house log shows the backup channel answered on schedule last night.' },
     choices: [
       { id: 'wait_backup', label: { ko: '예비 연락 시각까지 기다린다', en: 'Wait for the backup check-in' }, outcomes: [
-        { p: 65, text: { ko: '예비 시각에 연락이 닿음. 지연 사유는 "송신 장비 점검"이었음.', en: 'Contact is restored at the backup time. Reason for delay: "transmitter maintenance."' },
+        { p: 78, text: { ko: '예비 시각에 연락이 닿음. 지연 사유는 "송신 장비 점검"이었음.', en: 'Contact is restored at the backup time. Reason for delay: "transmitter maintenance."' },
           effects: { trust: 3, mind: -4 } },
-        { p: 20, text: { ko: '연락이 오지 않음. 대기 장소를 옮기며 이틀을 버팀.', en: 'No contact. Two days on the move, staying out of sight.' },
+        { p: 16, text: { ko: '연락이 오지 않음. 대기 장소를 옮기며 이틀을 버팀.', en: 'No contact. Two days on the move, staying out of sight.' },
           effects: { mind: -9, health: -4 } },
-        { p: 15, text: { ko: '예비 시각에도 연락 없음. 마지막 확인 기록은 안전 가옥 현관임. 실종 처리됨.', en: 'No contact at the backup time either. Last log: front door of the safe house. Filed as missing.' }, end: 'MIA' } ] },
+        { p: 6, text: { ko: '예비 시각에도 연락 없음. 마지막 확인 기록은 안전 가옥 현관임. 실종 처리됨.', en: 'No contact at the backup time either. Last log: front door of the safe house. Filed as missing.' }, end: 'MIA' } ] },
       { id: 'pull_out', label: { ko: '독자적으로 철수한다', en: 'Withdraw on your own' }, outcomes: [
         { p: 70, text: { ko: '철수에 성공함. 절차 위반 경위서 한 장을 썼고, 신뢰 평가는 조금 깎이는 데 그침.', en: 'Withdrawal succeeds. One procedural-violation statement is written; the trust rating takes only a small hit.' },
           effects: { trust: -4, mind: 2 } },
         { p: 30, text: { ko: '철수 과정에서 조직원과 마주침. 위장이 노출되어 작전이 종료됨.', en: 'A group member spots {name} on the way out. The cover is blown and the operation ends.' },
+          effects: { trust: -10, mind: -6 }, setFlags: ['reprimanded'] } ] } ] },
+
+  { id: 'field.deep_cover_dark', kind: 'major', roles: ['field'], weight: 4, once: false, sources: [],
+    title: { ko: '잠입 중 두절', en: 'Silence Under Cover' },
+    text: { ko: '{{2|항구 도시}}의 조직에 잠입 3주째. 정기 연락 시각에 연락 수단이 사라짐. 안전 가옥 열쇠만 주머니에 남음. 안전 가옥 연락 대장에서 예비 연락망의 마지막 응답 시각란이 비어 있음.', en: 'Three weeks undercover with a group in {{2|a port city}}. At the scheduled check-in, the contact channel is gone. All that remains is the safe house key. In the safe-house log, the backup channel’s last-response time is blank.' },
+    choices: [
+      { id: 'wait_backup', label: { ko: '예비 연락 시각까지 기다린다', en: 'Wait for the backup check-in' }, outcomes: [
+        { p: 40, text: { ko: '예비 시각에 가까스로 연락이 닿음. 예비 연락망도 이틀째 끊겨 있었다는 사실은 복귀한 뒤에 들음.', en: 'Contact comes through at the backup time, barely. Only after returning does {name} learn the backup channel had been down for two days.' },
+          effects: { trust: 3, mind: -6 } },
+        { p: 30, text: { ko: '연락이 오지 않음. 대기 장소를 옮기며 이틀을 버팀.', en: 'No contact. Two days on the move, staying out of sight.' },
+          effects: { mind: -9, health: -4 } },
+        { p: 30, text: { ko: '예비 시각에도 연락 없음. 마지막 확인 기록은 안전 가옥 현관임. 실종 처리됨.', en: 'No contact at the backup time either. Last log: front door of the safe house. Filed as missing.' }, end: 'MIA' } ] },
+      { id: 'pull_out', label: { ko: '독자적으로 철수한다', en: 'Withdraw on your own' }, outcomes: [
+        { p: 80, text: { ko: '철수에 성공함. 예비 연락망 장애가 확인되어 경위서는 한 줄로 끝남.', en: 'Withdrawal succeeds. The backup channel outage is confirmed, so the statement runs to a single line.' },
+          effects: { trust: -1, mind: 2 } },
+        { p: 20, text: { ko: '철수 과정에서 조직원과 마주침. 위장이 노출되어 작전이 종료됨.', en: 'A group member spots {name} on the way out. The cover is blown and the operation ends.' },
           effects: { trust: -10, mind: -6 }, setFlags: ['reprimanded'] } ] } ] },
 
   { id: 'field.rain_extraction', kind: 'major', roles: ['field'], weight: 10, once: false, sources: [],

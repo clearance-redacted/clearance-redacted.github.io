@@ -385,7 +385,7 @@ export const EVENTS = [
   { id: 'dclass.memory_dose', kind: 'major', roles: ['dclass'], when: { minTurn: 10, stats: { exposure: { min: 40 } } }, weight: 12, once: false, sources: [],
     title: { ko: '기억소거제 투약', en: 'An Amnestic Dose' },
     text: { ko: '의무 직원이 기억소거제 투약을 권함. 이번 주 {{3|시험 기억}}만 지운다고 함. 부작용은 “일시적 건망증”이며 동의서는 한 쪽임.',
-            en: 'A medic offers an amnestic dose. It would erase only {{3|this month’s test memories}}. Side effects: “temporary forgetfulness.” One-page consent.' },
+            en: 'A medic offers an amnestic dose. It would erase only this week’s {{3|test memories}}. Side effects: “temporary forgetfulness.” One-page consent.' },
     choices: [
       { id: 'take', label: { ko: '투약받는다', en: 'Take the dose' }, outcomes: [
         { p: 80, text: { ko: '두 주 동안의 기억이 흐려짐. 불안과 노출 수치가 함께 내려감.', en: 'Two weeks blur out. Anxiety and exposure readings drop together.' }, effects: { exposure: -15, mind: 6, trust: 2 } },
