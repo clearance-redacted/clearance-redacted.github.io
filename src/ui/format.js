@@ -99,6 +99,15 @@ export function anomalyFacts(state, content, lang) {
 }
 
 /**
+ * 인사 기록의 수치 칸 이름(strings 키). 사건 결과로 끝난 판(즉사·실종·방출 등)은
+ * 그 결과가 수치에 반영되지 않으므로 "종료 직전 상태"라고 밝힌다.
+ * @param {RunState} state
+ */
+export function statsFieldKey(state) {
+  return state.ended?.cause.type === 'event' ? 'field.stats.before' : 'field.stats';
+}
+
+/**
  * 엔딩 설명. 실제 SCP는 개체별 문구, 그다음 끝낸 사건의 문구(예: 조기 방출 심사), 역할별 문구, 공통 문구.
  * @param {RunState} state
  * @param {Content} content

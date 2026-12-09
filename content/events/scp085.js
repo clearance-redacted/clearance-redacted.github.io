@@ -118,8 +118,8 @@ export const EVENTS = [
       en: 'A staffer\'s mug leaves a round stain on the pad. Damage report filed; the owner writes an apology.',
     },
     outcomes: [
-      { p: 60, effects: { health: -3, trust: -1 } },
-      { p: 40, effects: { health: -1, trust: 1 } },
+      { p: 60, text: { ko: '얼룩이 그림 한 칸을 가로지름. 마르는 데 하루가 걸려 그날 면담이 취소됨.', en: 'The stain runs across one panel. It takes a day to dry, and that day’s session is cancelled.' }, effects: { health: -3, trust: -1 } },
+      { p: 40, text: { ko: '얼룩은 여백에만 남음. 보고서는 "경미"로 종결되고 사과문은 수리됨.', en: 'The stain stays in the margin. The report closes as "minor" and the apology is accepted.' }, effects: { health: -1, trust: 1 } },
     ],
   },
   {

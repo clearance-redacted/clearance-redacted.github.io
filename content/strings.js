@@ -71,6 +71,7 @@ export const STRINGS = {
   'field.ending': { ko: '엔딩 코드', en: 'Ending code' },
   'field.rarity': { ko: '희귀도', en: 'Rarity' },
   'field.stats': { ko: '최종 상태', en: 'Final status' },
+  'field.stats.before': { ko: '종료 직전 상태', en: 'Status before closure' },
   'age.value': { ko: '{n}세', en: '{n}' },
   'age.range': { ko: '{from}세 → {to}세', en: '{from} → {to}' },
   'age.none': { ko: '해당 없음', en: 'N/A' },

@@ -1,5 +1,34 @@
 // 사건: researcher (CC BY-SA 3.0)
 
+/**
+ * 봉인 시료의 빈틈 선택지(세 사건이 같이 쓴다). mark가 있으면 모든 결과에 그 표시를 남겨,
+ * 다음 빈틈이 앞선 사건을 짚는 문장으로 나오게 한다. 첫 사건(researcher.seal_gap)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @param {string | null} mark
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function sealChoices(mark) {
+  /** @type {import('../../src/engine/types.js').Choice[]} */
+  const choices = [
+    { id: 'fix_gloved', label: { ko: '장갑으로 바로잡는다', en: 'Fix it with a glove' }, outcomes: [
+      { p: 60, text: { ko: '밀봉이 맞춰짐. 장갑은 폐기 처리됨. 아무 일도 없었음.', en: 'Seal realigned. Glove discarded. Nothing happened.' },
+        effects: { exposure: 6, trust: 3 } },
+      { p: 25, text: { ko: '장갑 표면에 미세한 변색이 생김. 오염 제거 절차가 두 번 진행됨.', en: 'The glove surface discolors faintly. Decontamination is run twice.' },
+        effects: { exposure: 18, mind: -5 } },
+      { p: 15, text: { ko: '접촉 부위의 스펙트럼이 시료와 일치함. 변칙 개체 재분류 심의가 개시됨.', en: 'The contact site matches the sample spectrum. Reclassification proceedings begin.' },
+        end: 'ANOMALIZED' } ] },
+    { id: 'report_it', label: { ko: '절차대로 보고한다', en: 'Report it by procedure' }, outcomes: [
+      { p: 100, text: { ko: '사흘 뒤 점검조가 도착함. 밀봉은 그동안 아무 일 없이 유지됨.', en: 'The inspection team arrives three days later. The seal held the whole time.' },
+        effects: { trust: 5, mind: -3 } } ] },
+    { id: 'call_colleague', label: { ko: '동료를 불러 함께 본다', en: 'Call a colleague to look' }, outcomes: [
+      { p: 70, text: { ko: '동료가 "이건 보고하는 게 낫겠음"이라고 함. 둘이 함께 서명함.', en: 'The colleague says "better report this." Both sign.' },
+        effects: { trust: 4, mind: 3 } },
+      { p: 30, text: { ko: '동료도 장갑을 끼고 손을 얹음. 합의 사항임. 노출 수치가 나란히 올라감.', en: 'The colleague puts on a glove and joins in. Mutual agreement. Both exposure readings rise.' },
+        effects: { exposure: 12, mind: -3 } } ] },
+  ];
+  if (mark) for (const c of choices) for (const o of c.outcomes) o.setFlags = [...(o.setFlags ?? []), mark];
+  return choices;
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ───────────── 소사건 ─────────────
@@ -17,7 +46,9 @@ export const EVENTS = [
     outcomes: [{ p: 100, effects: { exposure: -4 } }] },
   { id: 'researcher.budget_denied', kind: 'minor', roles: ['researcher'], weight: 10, once: false, sources: [],
     text: { ko: '장비 예산 증액 요청이 반려됨. 사유란에는 "사유 불충분"이라고만 적힘.', en: 'Equipment budget increase denied. The reason field reads "insufficient reason."' },
-    outcomes: [{ p: 70, effects: { trust: -2 } }, { p: 30, effects: { trust: 2, mind: 1 } }] },
+    outcomes: [
+      { p: 70, text: { ko: '다시 올린 요청은 "사유 과다"로 반려됨. 신청 횟수가 평정에 남음.', en: 'The resubmission is denied for "excessive reason." The number of attempts goes on file.' }, effects: { trust: -2 } },
+      { p: 30, text: { ko: '기존 장비로 실험을 마친 일이 "예산 절감" 사례로 공유됨.', en: 'Finishing the work on existing equipment is circulated as a "cost saving" example.' }, effects: { trust: 2, mind: 1 } } ] },
   { id: 'researcher.peer_review', kind: 'minor', roles: ['researcher'], weight: 10, once: false, sources: [],
     text: { ko: '동료 평가서가 도착함. 장점란은 "출근이 성실함"으로 끝남.', en: 'Peer evaluation arrives. The strengths section ends at "punctual."' },
     outcomes: [{ p: 50, effects: { mind: -2 } }, { p: 50, effects: { mind: 3 } }] },
@@ -133,25 +164,19 @@ export const EVENTS = [
         { p: 100, text: { ko: '연기 신청이 수리됨. 개체는 "기다리겠음"이라고 답함. 일정은 다음 분기로 넘어감.', en: 'Postponement approved. The subject replies "will wait." Rescheduled to next quarter.' },
           effects: { mind: 2, trust: -2 } } ] } ] },
 
-  { id: 'researcher.seal_gap', kind: 'major', roles: ['researcher'], weight: 10, once: false, sources: [],
+  { id: 'researcher.seal_gap', kind: 'major', roles: ['researcher'], when: { notFlags: ['researcher.seal_seen'] }, weight: 10, once: false, sources: [],
     title: { ko: '봉인 시료의 빈틈', en: 'Gap in the Seal' },
     text: { ko: '시료 용기의 밀봉이 {{3|0.2mm}} 어긋나 있음. 장갑을 낀 손으로 바로잡을 수 있음. 정식 보고 절차에는 사흘이 걸림.', en: 'The seal on a sample vessel is off by {{3|0.2 mm}}. A gloved hand could straighten it. Formal reporting takes three days.' },
-    choices: [
-      { id: 'fix_gloved', label: { ko: '장갑으로 바로잡는다', en: 'Fix it with a glove' }, outcomes: [
-        { p: 60, text: { ko: '밀봉이 맞춰짐. 장갑은 폐기 처리됨. 아무 일도 없었음.', en: 'Seal realigned. Glove discarded. Nothing happened.' },
-          effects: { exposure: 6, trust: 3 } },
-        { p: 25, text: { ko: '장갑 표면에 미세한 변색이 생김. 오염 제거 절차가 두 번 진행됨.', en: 'The glove surface discolors faintly. Decontamination is run twice.' },
-          effects: { exposure: 18, mind: -5 } },
-        { p: 15, text: { ko: '접촉 부위의 스펙트럼이 시료와 일치함. 변칙 개체 재분류 심의가 개시됨.', en: 'The contact site matches the sample spectrum. Reclassification proceedings begin.' },
-          end: 'ANOMALIZED' } ] },
-      { id: 'report_it', label: { ko: '절차대로 보고한다', en: 'Report it by procedure' }, outcomes: [
-        { p: 100, text: { ko: '사흘 뒤 점검조가 도착함. 밀봉은 그동안 아무 일 없이 유지됨.', en: 'The inspection team arrives three days later. The seal held the whole time.' },
-          effects: { trust: 5, mind: -3 } } ] },
-      { id: 'call_colleague', label: { ko: '동료를 불러 함께 본다', en: 'Call a colleague to look' }, outcomes: [
-        { p: 70, text: { ko: '동료가 "이건 보고하는 게 낫겠음"이라고 함. 둘이 함께 서명함.', en: 'The colleague says "better report this." Both sign.' },
-          effects: { trust: 4, mind: 3 } },
-        { p: 30, text: { ko: '동료도 장갑을 끼고 손을 얹음. 합의 사항임. 노출 수치가 나란히 올라감.', en: 'The colleague puts on a glove and joins in. Mutual agreement. Both exposure readings rise.' },
-          effects: { exposure: 12, mind: -3 } } ] } ] },
+    choices: sealChoices('researcher.seal_seen') },
+  // 두 번째부터는 앞선 빈틈을 짚어, 반복 자체가 단서가 되게 한다(같은 선택지).
+  { id: 'researcher.seal_gap_again', kind: 'major', roles: ['researcher'], when: { flags: ['researcher.seal_seen'], notFlags: ['researcher.seal_twice'] }, weight: 10, once: false, sources: [],
+    title: { ko: '다시 어긋난 밀봉', en: 'The Seal, Again' },
+    text: { ko: '지난번과 같은 규격의 용기에서 밀봉이 다시 {{3|0.2mm}} 어긋나 있음. 이번에도 장갑으로 바로잡을 수 있고, 정식 보고에는 사흘이 걸림.', en: 'A vessel of the same spec as last time has its seal off by {{3|0.2 mm}} again. A gloved hand could fix it again. Formal reporting still takes three days.' },
+    choices: sealChoices('researcher.seal_twice') },
+  { id: 'researcher.seal_gap_more', kind: 'major', roles: ['researcher'], when: { flags: ['researcher.seal_twice'] }, weight: 8, once: false, sources: [],
+    title: { ko: '세 번째 빈틈', en: 'A Third Gap' },
+    text: { ko: '같은 규격의 용기에서 세 번째로 밀봉이 {{3|0.2mm}} 어긋남. 어긋난 방향도 앞의 두 번과 같음. 보고 절차는 여전히 사흘임.', en: 'A third vessel of the same spec, its seal off by {{3|0.2 mm}}. It has shifted the same way as the last two. Reporting still takes three days.' },
+    choices: sealChoices(null) },
 
   { id: 'researcher.promotion_board', kind: 'major', roles: ['researcher'], when: { clearance: { max: 3 }, stats: { trust: { min: 50 } } }, weight: 10, once: false, sources: [],
     title: { ko: '승진 심사', en: 'Promotion Board' },
@@ -261,14 +286,14 @@ export const EVENTS = [
       { id: 'close_door', label: { ko: '수동으로 문을 닫는다', en: 'Close the door manually' }, outcomes: [
         { p: 55, text: { ko: '문 폐쇄 확인. 동료 둘은 이미 반대편 출구로 나와 있었음. 표창이 상신됨.', en: 'Door sealed. Both colleagues were already out the other exit. A commendation is submitted.' },
           effects: { trust: 14, mind: -5 }, setFlags: ['commended'] },
-        { p: 30, text: { ko: '문틀에 손이 끼어 골절됨. 폐쇄는 성공함. 사고 양식이 두 장 필요함.', en: 'A hand is caught in the doorframe and breaks. The seal holds. Two accident forms required.' },
+        { p: 30, text: { ko: '문틀에 손이 끼어 골절됨. 폐쇄는 성공했고 동료 둘은 반대편 출구로 나옴. 사고 양식이 두 장 필요함.', en: 'A hand is caught in the doorframe and breaks. The seal holds; both colleagues leave by the far exit. Two accident forms required.' },
           effects: { health: -16, trust: 10 }, setFlags: ['injured'] },
-        { p: 15, text: { ko: '폐쇄 상태 유지 중 생체 신호 소실 확인. 사후 표창이 상신됨.', en: 'Loss of vital signs confirmed while the seal was held. Posthumous commendation submitted.' }, end: 'DECEASED' } ] },
+        { p: 15, text: { ko: '폐쇄 상태 유지 중 생체 신호 소실 확인. 동료 둘은 대피를 마침. 사후 표창이 상신됨.', en: 'Loss of vital signs confirmed while the seal was held. Both colleagues completed evacuation. Posthumous commendation submitted.' }, end: 'DECEASED' } ] },
       { id: 'evacuate_all', label: { ko: '인원 확인 없이 대피한다', en: 'Evacuate without a headcount' }, outcomes: [
         { p: 100, text: { ko: '동료 둘은 무사했으나 "왜 확인하지 않았는가"가 회의 안건이 됨.', en: 'Both colleagues are fine, but "why no headcount" becomes a meeting item.' },
           effects: { trust: -10, mind: -7 } } ] },
       { id: 'call_guard', label: { ko: '경비에 연락한다', en: 'Call Security' }, outcomes: [
-        { p: 100, text: { ko: '경비가 2분 뒤 도착해 문을 닫음. 연락 기록이 우수 보고로 접수됨.', en: 'Security arrives in two minutes and closes the door. The call log is filed as exemplary reporting.' },
+        { p: 100, text: { ko: '경비가 2분 뒤 도착해 문을 닫음. 동료 둘은 그 전에 대피를 마침. 연락 기록이 우수 보고로 접수됨.', en: 'Security arrives in two minutes and closes the door. Both colleagues were already out. The call log is filed as exemplary reporting.' },
           effects: { trust: 5, mind: -2 } } ] } ] },
 
   { id: 'researcher.stray_memo', kind: 'major', roles: ['researcher'], weight: 8, once: true, sources: [],

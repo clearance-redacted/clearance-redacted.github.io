@@ -8,7 +8,7 @@ import { feedbackLink } from '../feedback.js';
 import {
   personName, nationalityName, codenameOf, roleName, backgroundName, ageLabel, tenureLabel, causeLabel,
   entryTexts, timeLabel, statLabel, sourceShort, formatOdds, shareText, creditLine,
-  abilityOf, anomalyFacts, realAnomaly, endingSummary, otherSources,
+  abilityOf, anomalyFacts, realAnomaly, endingSummary, otherSources, statsFieldKey,
 } from '../format.js';
 
 /** @typedef {import('./common.js').App} App */
@@ -69,7 +69,7 @@ export function renderDossier(app, params) {
     [t('field.ending'), h('span', { class: 'mono', 'data-testid': 'ending-code' }, s.ended?.code ?? '')],
     [t('field.rarity'), real?.lost ? t('lost.entry') : `1/${formatOdds(n, lang)} · ${t(`rarity.${rarityTier(n)}`)}`],
     [
-      t('field.stats'),
+      t(statsFieldKey(s)),
       [
         .../** @type {const} */ (['health', 'mind', 'trust', 'exposure']).map((k) => `${statLabel(k, s.roleId, content, lang)} ${s.stats[k]}`),
         `${t('stat.clearance')} ${s.clearance}`,

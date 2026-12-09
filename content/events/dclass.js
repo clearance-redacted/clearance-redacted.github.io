@@ -1,5 +1,26 @@
 // 사건: dclass (CC BY-SA 3.0)
 
+/** 불시 점검에서 고른 선택. 한 번에 하나만 남아, 다음 점검의 도입이 지난번 선택을 따른다. */
+const INSPECT_MARKS = ['dclass.inspect_owned', 'dclass.inspect_silent', 'dclass.inspect_named'];
+
+/**
+ * 불시 점검의 선택지(네 점검 사건이 같이 쓴다). 첫 사건(dclass.inspection)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function inspectionChoices() {
+  /** @param {string} mark */
+  const only = (mark) => INSPECT_MARKS.filter((m) => m !== mark);
+  return [
+    { id: 'own', label: { ko: '내 것이라 말한다', en: 'Claim it' }, outcomes: [
+      { p: 80, text: { ko: '경고 한 장으로 마무리됨. 옆 사람이 이후 식사를 나눠 줌.', en: 'One warning, filed. The neighbour shares meals afterward.' }, effects: { trust: -6, mind: 4 }, setFlags: ['reprimanded', 'dclass.inspect_owned'], clearFlags: only('dclass.inspect_owned') },
+      { p: 20, text: { ko: '물건이 압수되고 대신 사유서 양식이 지급됨.', en: 'The item is confiscated; a form issued in its place.' }, effects: { trust: -3, mind: 2 }, setFlags: ['dclass.inspect_owned'], clearFlags: only('dclass.inspect_owned') } ] },
+    { id: 'silent', label: { ko: '침묵한다', en: 'Stay silent' }, outcomes: [
+      { p: 100, text: { ko: '평가팀은 방 전체에 경고를 부과함. 연대 책임이라 함.', en: 'Auditors penalise the whole room. Collective responsibility, they say.' }, effects: { trust: -4, mind: -3 }, setFlags: ['dclass.inspect_silent'], clearFlags: only('dclass.inspect_silent') } ] },
+    { id: 'point', label: { ko: '소유자를 알려 준다', en: 'Name the owner' }, outcomes: [
+      { p: 100, text: { ko: '평가팀이 고개를 끄덕이며 메모함. 그날 밤 방 안이 조용했음.', en: 'Auditors nod and take notes. The room is very quiet that night.' }, effects: { trust: 10, mind: -8 }, setFlags: ['dclass.inspect_named'], clearFlags: ['dclass.friend', ...only('dclass.inspect_named')] } ] },
+  ];
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ───────────── 소사건 ─────────────
@@ -371,18 +392,27 @@ export const EVENTS = [
         { p: 20, text: { ko: '지운 기억 외에 점심 메뉴도 잊음. 동료 이름이 잠시 낯섦.', en: 'Lost more than planned, including lunch. A bunkmate’s name feels odd.' }, effects: { exposure: -12, mind: -3 } } ] },
       { id: 'refuse', label: { ko: '거부한다', en: 'Refuse it' }, outcomes: [
         { p: 100, text: { ko: '의무 직원이 거부 사실을 기록함. 시험 기억은 그대로 남음.', en: 'The medic records the refusal. The memories stay.' }, effects: { trust: -5, mind: -3 } } ] } ] },
-  { id: 'dclass.inspection', kind: 'major', roles: ['dclass'], weight: 8, once: false, sources: [],
+  { id: 'dclass.inspection', kind: 'major', roles: ['dclass'], when: { notFlags: INSPECT_MARKS }, weight: 8, once: false, sources: [],
     title: { ko: '불시 점검', en: 'Surprise Inspection' },
     text: { ko: '평가팀이 생활 구역을 불시 점검함. 침상 밑에서 규정에 없는 물건이 한 개 나옴. 소유자는 옆 침상이라고 모두 알고 있음.',
             en: 'Auditors inspect the bunk room unannounced. An unlisted item turns up under a bed. Everyone knows whose it is, and it is the next bunk’s.' },
-    choices: [
-      { id: 'own', label: { ko: '내 것이라 말한다', en: 'Claim it' }, outcomes: [
-        { p: 80, text: { ko: '경고 한 장으로 마무리됨. 옆 사람이 이후 식사를 나눠 줌.', en: 'One warning, filed. The neighbour shares meals afterward.' }, effects: { trust: -6, mind: 4 }, setFlags: ['reprimanded'] },
-        { p: 20, text: { ko: '물건이 압수되고 대신 사유서 양식이 지급됨.', en: 'The item is confiscated; a form issued in its place.' }, effects: { trust: -3, mind: 2 } } ] },
-      { id: 'silent', label: { ko: '침묵한다', en: 'Stay silent' }, outcomes: [
-        { p: 100, text: { ko: '평가팀은 방 전체에 경고를 부과함. 연대 책임이라 함.', en: 'Auditors penalise the whole room. Collective responsibility, they say.' }, effects: { trust: -4, mind: -3 } } ] },
-      { id: 'point', label: { ko: '소유자를 알려 준다', en: 'Name the owner' }, outcomes: [
-        { p: 100, text: { ko: '평가팀이 고개를 끄덕이며 메모함. 그날 밤 방 안이 조용했음.', en: 'Auditors nod and take notes. The room is very quiet that night.' }, effects: { trust: 10, mind: -8 }, clearFlags: ['dclass.friend'] } ] } ] },
+    choices: inspectionChoices() },
+  // 두 번째 점검부터는 지난번 선택을 방 사람들이 기억한다(같은 선택지, 도입만 다름).
+  { id: 'dclass.inspection_owned', kind: 'major', roles: ['dclass'], when: { flags: ['dclass.inspect_owned'] }, weight: 8, once: false, sources: [],
+    title: { ko: '다시 온 점검', en: 'Another Inspection' },
+    text: { ko: '평가팀이 생활 구역을 다시 불시 점검함. 이번에도 옆 침상의 물건이 침상 밑에서 나옴. 지난번 대신 나서 준 일을 기억하는지, 옆 사람이 먼저 {name:을} 봄.',
+            en: 'Auditors sweep the bunk room again, and once more the next bunk’s item turns up under a bed. The neighbour, who remembers who stepped up last time, looks at {name} first.' },
+    choices: inspectionChoices() },
+  { id: 'dclass.inspection_silent', kind: 'major', roles: ['dclass'], when: { flags: ['dclass.inspect_silent'] }, weight: 8, once: false, sources: [],
+    title: { ko: '다시 온 점검', en: 'Another Inspection' },
+    text: { ko: '평가팀이 생활 구역을 다시 불시 점검함. 침상 밑에서 또 옆 침상의 물건이 나옴. 지난번 연대 책임 경고를 기억하는 방 사람들이 일제히 {name:을} 봄.',
+            en: 'Auditors sweep the bunk room again, and the next bunk’s item turns up again. Remembering the collective warning last time, the whole room turns to {name}.' },
+    choices: inspectionChoices() },
+  { id: 'dclass.inspection_named', kind: 'major', roles: ['dclass'], when: { flags: ['dclass.inspect_named'] }, weight: 8, once: false, sources: [],
+    title: { ko: '다시 온 점검', en: 'Another Inspection' },
+    text: { ko: '평가팀이 생활 구역을 다시 불시 점검함. 침상 밑에서 또 옆 침상의 물건이 나옴. 지난번 일 이후로 옆 사람은 {name:과} 한 번도 눈을 마주치지 않음.',
+            en: 'Auditors sweep the bunk room again, and the next bunk’s item turns up again. Since last time, the neighbour has not once met {name}’s eyes.' },
+    choices: inspectionChoices() },
   { id: 'dclass.arrival_new', kind: 'major', roles: ['dclass'], when: { minTurn: 3 }, weight: 9, once: false, sources: [],
     title: { ko: '신규 입소자', en: 'The New Arrival' },
     text: { ko: '새 D계급이 입소함. 이름표 없이 혼자 서서 {name:과} 눈이 마주침. 안내 담당은 “선배가 안내해 줄 것”이라며 자리를 뜸.',

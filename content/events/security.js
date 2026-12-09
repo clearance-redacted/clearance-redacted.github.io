@@ -1,5 +1,29 @@
 // 사건: security (CC BY-SA 3.0)
 
+/**
+ * 응답 없는 초소의 선택지. 수색조와 무사히 내려가면 표시가 남고, 다음 초소 사건(again)에서는
+ * 수색조가 지난번 일을 기억하는 문장이 나온다. 첫 사건(security.silent_post)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @param {boolean} again
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function silentPostChoices(again) {
+  return [
+    { id: 'check', label: { ko: '혼자 초소로 내려간다', en: 'Go down alone' }, outcomes: [
+      { p: 50, text: { ko: '무전기 배터리가 방전된 것으로 확인됨. 근무자는 졸다가 서류에 이마를 찍음.', en: 'Dead radio battery. The guard had dozed onto a clipboard.' }, effects: { trust: 4, mind: 2 } },
+      { p: 30, text: { ko: '근무자는 무사하나 초소 내부 시계가 모두 다른 시각을 가리킴. 본인은 이유를 모름.', en: 'Guard unharmed, but every clock in the post shows a different time. Nobody knows why.' }, effects: { mind: -8, exposure: 8 } },
+      { p: 20, text: { ko: '초소 안으로 들어간 뒤 응답이 없음. 수색에도 위치를 확인하지 못해 실종 처리됨.', en: 'No response after entering the post. Search fails to locate the officer. Filed as missing.' }, end: 'MIA' }] },
+    { id: 'team', label: { ko: '수색조를 요청한다', en: 'Request a search team' }, outcomes: [
+      { p: 80, text: again
+        ? { ko: '지난번 그 수색조가 옴. "지난번처럼 같이 내려가죠." 이상 없음.', en: 'The same search team turns up. "Down together, like last time." Nothing wrong.' }
+        : { ko: '두 명이 합류해 함께 내려감. 이상 없음. 수색조는 "다음에도 불러 달라"고 함.', en: 'Two more join; team goes down together. Nothing wrong. They say to call anytime.' },
+        effects: { trust: 3 }, setFlags: ['security.search_team'] },
+      { p: 20, text: again
+        ? { ko: '지난번 수색조는 다른 현장에 나가 있음. 새 조를 꾸리는 사이 근무자가 복귀했고 {name:은} 사유서를 씀.', en: 'Last time’s team is out on another call. A new one takes an hour; the guard is back by then. {name} writes a justification.' }
+        : { ko: '수색조 준비에 한 시간이 걸림. 근무자는 그동안 정상 복귀했고 {name:은} 사유서를 씀.', en: 'The search team takes an hour to assemble. The guard returns on their own. {name} writes a justification.' },
+        effects: { trust: -4, mind: -2 } }] },
+  ];
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ───────────── 소사건 ─────────────
@@ -99,17 +123,15 @@ export const EVENTS = [
         { p: 25, text: { ko: '이동 절차 중 서류가 누락되어 등급만 먼저 오름. 보직은 아직 정해지지 않음.', en: 'Paperwork lost in transfer; the grade rises first. Post still to be decided.' }, effects: { clearance: 1, trust: 4 }, clearFlags: ['commended'] }] },
       { id: 'decline', label: { ko: '현 보직을 유지한다', en: 'Stay on post' }, outcomes: [
         { p: 100, text: { ko: '부서장이 "현장 근성"이라며 만족함. 포상 휴가 사흘이 추가됨.', en: 'The chief approves of "field spirit." Three days of bonus leave added.' }, effects: { mind: 6, health: 3 } }] }] },
-  { id: 'security.silent_post', kind: 'major', roles: ['security'], weight: 8, once: false, sources: [],
+  { id: 'security.silent_post', kind: 'major', roles: ['security'], when: { notFlags: ['security.search_team'] }, weight: 8, once: false, sources: [],
     title: { ko: '응답 없는 초소', en: 'Silent Post' },
     text: { ko: '{{2|지하 3층 보조 초소}}에서 정시 무전이 끊김. 마지막 교신은 "교대 시간 확인"이었음. 근처에 있는 인원은 {name} 한 명뿐임.', en: 'Hourly radio check from the {{2|Level 3 auxiliary post}} goes silent. The last transmission: "confirming shift time." {name} is the only one nearby.' },
-    choices: [
-      { id: 'check', label: { ko: '혼자 초소로 내려간다', en: 'Go down alone' }, outcomes: [
-        { p: 50, text: { ko: '무전기 배터리가 방전된 것으로 확인됨. 근무자는 졸다가 서류에 이마를 찍음.', en: 'Dead radio battery. The guard had dozed onto a clipboard.' }, effects: { trust: 4, mind: 2 } },
-        { p: 30, text: { ko: '근무자는 무사하나 초소 내부 시계가 모두 다른 시각을 가리킴. 본인은 이유를 모름.', en: 'Guard unharmed, but every clock in the post shows a different time. Nobody knows why.' }, effects: { mind: -8, exposure: 8 } },
-        { p: 20, text: { ko: '초소 안으로 들어간 뒤 응답이 없음. 수색에도 위치를 확인하지 못해 실종 처리됨.', en: 'No response after entering the post. Search fails to locate the officer. Filed as missing.' }, end: 'MIA' }] },
-      { id: 'team', label: { ko: '수색조를 요청한다', en: 'Request a search team' }, outcomes: [
-        { p: 80, text: { ko: '두 명이 합류해 함께 내려감. 이상 없음. 수색조는 "다음에도 불러 달라"고 함.', en: 'Two more join; team goes down together. Nothing wrong. They say to call anytime.' }, effects: { trust: 3 } },
-        { p: 20, text: { ko: '수색조 준비에 한 시간이 걸림. 근무자는 그동안 정상 복귀했고 {name:은} 사유서를 씀.', en: 'The search team takes an hour to assemble. The guard returns on their own. {name} writes a justification.' }, effects: { trust: -4, mind: -2 } }] }] },
+    choices: silentPostChoices(false) },
+  // 지난번에 수색조와 함께 내려갔으면, 수색조가 그 일을 기억한다(같은 선택지, 수색조 결과 문장만 다름).
+  { id: 'security.silent_post_again', kind: 'major', roles: ['security'], when: { flags: ['security.search_team'] }, weight: 8, once: false, sources: [],
+    title: { ko: '다시 응답 없는 초소', en: 'Silent Post, Again' },
+    text: { ko: '{{2|지하 3층 보조 초소}}에서 정시 무전이 또 끊김. 마지막 교신은 이번에도 "교대 시간 확인"이었음. 지난번 수색조의 내선 번호가 아직 메모에 남아 있음.', en: 'The hourly radio check from the {{2|Level 3 auxiliary post}} goes silent again. The last transmission, again: "confirming shift time." The search team’s extension from last time is still on a note by the desk.' },
+    choices: silentPostChoices(true) },
   { id: 'security.outside_offer', kind: 'major', roles: ['security'], weight: 6, once: true, sources: [],
     title: { ko: '식당에서 온 제안', en: 'An Offer Over Lunch' },
     text: { ko: '낯선 사람이 점심 자리에서 {{1|출입 교대표}}를 구해 주면 일 년 치 연봉을 주겠다고 제안함. 외부 조직 소속으로 추정됨.', en: 'A stranger at lunch offers a year’s salary for a copy of the {{1|gate rotation chart}}. Presumed to represent an outside organization.' },

@@ -85,7 +85,10 @@ export const EVENTS = [
       ko: '상영 담당이 "역시 걸작이죠"라고 맞장구쳤으나 졸음을 참느라 대사가 한 박자 늦었음.',
       en: 'The screening host agrees, "A masterpiece, truly," a beat late; the host is stifling a yawn.',
     },
-    outcomes: [{ p: 60, effects: { trust: 2 } }, { p: 40, effects: { trust: -2, mind: -1 } }],
+    outcomes: [
+      { p: 60, text: { ko: '맞장구에 만족한 {id:은} 상영 뒤 감상 시간을 짧게 끝냄. 관찰 기록: "협조적".', en: 'Satisfied with the agreement, {id} keeps the post-screening discussion short. Observation log: "cooperative."' }, effects: { trust: 2 } },
+      { p: 40, text: { ko: '{id:이} 늦은 대사를 알아채고 그 장면을 처음부터 다시 틂. 상영이 자정을 넘김.', en: '{id} catches the late line and rewinds the scene from the start. The screening runs past midnight.' }, effects: { trust: -2, mind: -1 } },
+    ],
   },
   {
     id: 'scp2006.catalog_of_monsters', kind: 'minor', roles: ['scp'], when: W, weight: 10, once: false, sources: S,

@@ -52,7 +52,10 @@ export const EVENTS = [
       ko: '{codename:이} 마주친 직원 전원에게 "안녕하십니까, 오늘도 도울 일이 있습니까"라고 같은 억양으로 인사함.',
       en: '{codename} greets every passing employee with "Good day. May I be of assistance?" in the same flat cadence.',
     },
-    outcomes: [{ p: 50, effects: { trust: 2 } }, { p: 50, effects: { trust: -1, mind: 1 } }],
+    outcomes: [
+      { p: 50, text: { ko: '인사를 받은 직원 몇이 짧게 답함. 근무 일지에 "협조적"이 한 줄 추가됨.', en: 'A few employees answer briefly. "Cooperative" is added to the duty log.' }, effects: { trust: 2 } },
+      { p: 50, text: { ko: '직원 하나가 인사를 피해 복도를 돌아감. 보고서에는 "불필요한 접촉"으로 적힘.', en: 'One employee takes the long way round to avoid it. The report logs "unnecessary contact."' }, effects: { trust: -1, mind: 1 } },
+    ],
   },
   {
     id: 'scp073.dry_floor', kind: 'minor', roles: ['scp'], when: W, weight: 10, once: false, sources: ['scp-073'],
@@ -84,7 +87,10 @@ export const EVENTS = [
       ko: '신임 연구원이 채취 양식을 제출함. 반려 사유란에 "채취 담당자 경상, 의무실 이송"이 미리 적혀 있음.',
       en: 'A new hire files a sampling form. Rejection reason, pre-filled: "collector lightly injured, to infirmary."',
     },
-    outcomes: [{ p: 60, effects: { trust: 1 } }, { p: 40, effects: { trust: -2, mind: -1 } }],
+    outcomes: [
+      { p: 60, text: { ko: '양식은 미리 적힌 사유대로 철회됨. {codename:이} 채취 금지 조항을 먼저 알려 준 것으로 기록됨.', en: 'The form is withdrawn on the pre-filled grounds. The log credits {codename} with pointing out the no-sampling rule first.' }, effects: { trust: 1 } },
+      { p: 40, text: { ko: '같은 양식이 두 번 더 제출됨. 담당관은 대기열을 줄이려고 면담 시간을 줄임.', en: 'The same form is filed twice more. To clear the queue, the handler shortens interview hours.' }, effects: { trust: -2, mind: -1 } },
+    ],
   },
   {
     id: 'scp073.night_shift', kind: 'minor', roles: ['scp'], when: { anomaly: ['scp-073'], stats: { mind: { max: 35 } } }, weight: 12, once: false, sources: ['scp-073'],

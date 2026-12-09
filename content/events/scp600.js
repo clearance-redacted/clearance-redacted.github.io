@@ -60,7 +60,10 @@ export const EVENTS = [
       ko: '"이쪽은 오늘 상태 양호합니다"라는 보고를 받은 서기가 주어를 고치려다 말고 그대로 접수함.',
       en: 'A clerk receives the report "This one is in good shape today," starts to fix the subject, and files it as is.',
     },
-    outcomes: [{ p: 55, effects: { trust: 2 } }, { p: 45, effects: { mind: 2, trust: -1 } }],
+    outcomes: [
+      { p: 55, text: { ko: '보고는 원문 그대로 접수됨. 담당관 비고: "보고 형식 일관됨".', en: 'Filed verbatim. Handler’s note: "reporting format consistent."' }, effects: { trust: 2 } },
+      { p: 45, text: { ko: '서기가 결국 주어를 고쳐 다시 올림. 두 판본을 비교하는 회의가 잡힘.', en: 'The clerk corrects the subject after all and refiles. A meeting is scheduled to compare the two versions.' }, effects: { mind: 2, trust: -1 } },
+    ],
   },
   {
     id: 'scp600.office_rumor', kind: 'minor', roles: ['scp'], when: W, weight: 10, once: false, sources: ['scp-600'],
@@ -68,7 +71,10 @@ export const EVENTS = [
       ko: '{id:이} 청소 직원에게 "요즘 윗선이 뒤숭숭하다던데요"라고 함. 직원은 처음 듣는 소식이라 메모함.',
       en: '{id} tells a cleaner, "Word is the upper floors are unsettled." The cleaner hadn\'t heard and jots it down.',
     },
-    outcomes: [{ p: 50, effects: { exposure: 2, trust: -2 } }, { p: 50, effects: { trust: 2, exposure: -1 } }],
+    outcomes: [
+      { p: 50, text: { ko: '메모가 다른 층으로 돌며 소문이 커짐. 출처를 거슬러 올라가니 {id}에게 닿음.', en: 'The note travels between floors and the rumour grows. Traced back, it leads to {id}.' }, effects: { exposure: 2, trust: -2 } },
+      { p: 50, text: { ko: '직원이 메모를 보안 담당에게 넘김. 소문은 번지기 전에 조용히 종결됨.', en: 'The cleaner hands the note to security. The matter closes quietly before it spreads.' }, effects: { trust: 2, exposure: -1 } },
+    ],
   },
   {
     id: 'scp600.own_procedure', kind: 'minor', roles: ['scp'], when: W, weight: 10, once: false, sources: ['scp-600'],
@@ -76,7 +82,10 @@ export const EVENTS = [
       ko: '출입 절차 점검 중 {id:이} "그건 원래 그렇죠"라고 한마디 보탬. 점검자는 항목에 체크 표시를 함.',
       en: 'During an access-procedure check {id} adds, "That\'s how it\'s always done." The inspector ticks the item.',
     },
-    outcomes: [{ p: 50, effects: { trust: 3 } }, { p: 50, effects: { trust: -2, exposure: 1 } }],
+    outcomes: [
+      { p: 50, text: { ko: '덧붙인 말이 실제 절차와 일치함. 점검표 비고란에 "숙지 양호"가 적힘.', en: 'The remark matches the actual procedure. The checklist notes: "well versed."' }, effects: { trust: 3 } },
+      { p: 50, text: { ko: '덧붙인 말은 개정 전 절차였음. 어디서 알았는지 묻는 질문지가 따로 옴.', en: 'The remark describes the procedure before its last revision. A separate questionnaire asks where {id} learned it.' }, effects: { trust: -2, exposure: 1 } },
+    ],
   },
   {
     id: 'scp600.name_request', kind: 'minor', roles: ['scp'], when: W, weight: 10, once: false, sources: ['scp-600'],

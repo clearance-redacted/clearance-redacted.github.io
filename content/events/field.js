@@ -5,7 +5,9 @@ export const EVENTS = [
   // ───────────── 소사건 ─────────────
   { id: 'field.expense_report', kind: 'minor', roles: ['field'], weight: 10, once: false, sources: [],
     text: { ko: '경비 정산서의 식비란에 영수증 일곱 장이 붙음. 그중 셋은 다른 도시 것임.', en: 'Expense report: seven meal receipts attached. Three are from a different city.' },
-    outcomes: [{ p: 70, effects: { trust: -2 } }, { p: 30, effects: { trust: 1 } }] },
+    outcomes: [
+      { p: 70, text: { ko: '출장 기록과 일치하지 않음. 소명서 양식이 함께 돌아옴.', en: 'The receipts do not match the travel log. A statement form comes back with them.' }, effects: { trust: -2 } },
+      { p: 30, text: { ko: '타 기지 지원 출장 건으로 확인되어 정산됨.', en: 'Matched to a support trip to another Site. Reimbursed.' }, effects: { trust: 1 } } ] },
   { id: 'field.handler_call', kind: 'minor', roles: ['field'], weight: 10, once: false, sources: [],
     text: { ko: '담당관이 안부 전화를 걸어 옴. 용건은 영수증임. 통화는 15분간 이어짐.', en: 'The handler phones for a welfare check. The real subject is receipts. The call lasts fifteen minutes.' },
     outcomes: [{ p: 100, effects: { mind: 3 } }] },

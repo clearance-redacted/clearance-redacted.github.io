@@ -66,10 +66,10 @@ export const EVENTS = [
     choices: [
       { id: 'tongs', label: { ko: '장비로 회수한다', en: 'Retrieve with tools' }, outcomes: [
         { p: 65, text: { ko: '물품이 무사히 격납됨. 인수증은 회수자 서명란이 비어 있어 {name:이} 서명함.', en: 'Object secured. The receipt’s collector line was blank, so {name} signs it.' }, effects: { trust: 8, exposure: 4 } },
-        { p: 35, text: { ko: '회수 중 장비가 파손됨. 장비 손실 보고서 열여섯 쪽을 작성함.', en: 'Gear damaged during retrieval. A sixteen-page loss report follows.' }, effects: { trust: -3, mind: -4, exposure: 6 } }] },
+        { p: 35, text: { ko: '회수 중 장비가 파손됨. 물품은 다음 조가 회수하기로 하고, 장비 손실 보고서 열여섯 쪽을 작성함.', en: 'Gear breaks during retrieval. The next team will collect the object; the loss report runs sixteen pages.' }, effects: { trust: -3, mind: -4, exposure: 6 } }] },
       { id: 'scout', label: { ko: '먼저 구역을 조사한다', en: 'Survey the area first' }, outcomes: [
-        { p: 70, text: { ko: '조사 결과 위험 요소가 추가로 발견되어 안전하게 처리함. 추가 근무 수당 청구서가 수리됨.', en: 'Survey finds extra hazards, handled safely. An overtime claim is approved.' }, effects: { trust: 6, mind: 2 } },
-        { p: 30, text: { ko: '조사 중 방 안에서 시간이 어긋나 {name:이} 사십 분을 잃음. 시계들은 정상으로 돌아옴.', en: 'Time slips during the survey; {name} loses forty minutes. Clocks return to normal.' }, effects: { mind: -8, exposure: 8 } }] }] },
+        { p: 70, text: { ko: '추가 위험 요소를 찾아 처리한 뒤 물품을 안전하게 격납함. 추가 근무 수당 청구서가 수리됨.', en: 'The survey turns up extra hazards. Once they are cleared, the object is secured. An overtime claim is approved.' }, effects: { trust: 6, mind: 2 } },
+        { p: 30, text: { ko: '조사 중 방 안에서 시간이 어긋나 {name:이} 사십 분을 잃음. 시계는 정상으로 돌아왔고 회수는 보류됨.', en: 'Time slips during the survey; {name} loses forty minutes. The clocks recover. The retrieval is put on hold.' }, effects: { mind: -8, exposure: 8 } }] }] },
   { id: 'mtf.civilian_cover', kind: 'major', roles: ['mtf'], weight: 10, once: false, sources: [],
     title: { ko: '위장 작전 중 목격자', en: 'Witness Under Cover' },
     text: { ko: '민간 시설을 가장한 작전 중 주민 한 명이 소속 부대의 장비를 목격함. 현장 책임자는 {{3|기억소거제 투여}} 허가를 기다리고 있음.', en: 'During a civilian-cover operation a local sees the unit’s equipment. The on-site lead awaits authorization for {{3|amnestic administration}}.' },

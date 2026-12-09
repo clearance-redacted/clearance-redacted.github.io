@@ -27,6 +27,24 @@ function breachChoices(mark) {
   return choices;
 }
 
+/**
+ * 휴가 신청의 선택지(첫 신청과 다시 낸 신청이 같이 쓴다). 휴가를 쓰면 표시가 남는다.
+ * 첫 신청(common.leave_request)의 결과 순서는 바꾸지 않는다(보관소가 위치로 참조).
+ * @returns {import('../../src/engine/types.js').Choice[]}
+ */
+function leaveChoices() {
+  const took = ['common.leave_taken'];
+  return [
+    { id: 'take', label: { ko: `휴가를 간다`, en: `Take the leave` }, outcomes: [
+      { p: 80, text: { ko: `닷새 동안 기지 밖 공기를 마심. 복귀하니 책상에 서류가 열 장 늘었음.`, en: `Five days of outside air. Ten new documents on the desk on return.` }, effects: { health: 12, mind: 15 }, setFlags: took },
+      { p: 20, text: { ko: `휴가 중 호출이 두 번 옴. 휴가는 "부분 사용"으로 기록됨.`, en: `Called back twice mid-leave. Recorded as "partially used."` }, effects: { health: 5, mind: 5 }, setFlags: took } ] },
+    { id: 'cancel', label: { ko: `취소하고 근무한다`, en: `Cancel and stay on shift` }, outcomes: [
+      { p: 100, text: { ko: `신청서는 반려 처리됨. 결재자가 어쩐지 안도한 표정임.`, en: `Request withdrawn. The approver looks oddly relieved.` }, effects: { trust: 5, mind: -5 } } ] },
+    { id: 'two_days', label: { ko: `이틀만 쓴다`, en: `Take two days only` }, outcomes: [
+      { p: 100, text: { ko: `이틀간 늦잠과 산책. 신청서는 "축소 승인"이라는 새 양식으로 처리됨.`, en: `Two days of sleeping in and walking. Processed on a new form: "approved, reduced."` }, effects: { health: 6, mind: 8 }, setFlags: took } ] },
+  ];
+}
+
 /** @type {import('../../src/engine/types.js').EventDef[]} */
 export const EVENTS = [
   // ── 모든 역할의 필러 소사건 ──
@@ -34,7 +52,7 @@ export const EVENTS = [
     text: { ko: `구내식당 게시판의 오늘 메뉴: "어제와 동일". 어제 메뉴는 게시된 적 없음.`, en: `Cafeteria board lists today's menu as "same as yesterday." Yesterday's menu was never posted.` },
     outcomes: [{ p: 100, effects: { health: 1, mind: -1 } }] },
   { id: 'common.coffee_machine', kind: 'minor', roles: '*', weight: 10, once: false, sources: [],
-    text: { ko: `휴게실 커피머신에 고장 안내문이 붙음. 날짜는 3주 전이고 커피는 나옴.`, en: `An "Out of Order" notice is taped to the break-room coffee machine. It is three weeks old. The machine works.` },
+    text: { ko: `휴게실 커피머신에 고장 안내문이 붙음. 날짜는 3주 전임.`, en: `An "Out of Order" notice is taped to the break-room coffee machine. It is three weeks old.` },
     outcomes: [
       { p: 70, text: { ko: `커피는 나옴. 맛은 안내문 쪽에 가까움.`, en: `Coffee dispensed. Flavour consistent with the notice.` }, effects: { mind: -1 } },
       { p: 30, text: { ko: `오늘따라 맛이 좋음. 원인은 조사하지 않기로 함.`, en: `Unusually good today. Cause not investigated.` }, effects: { mind: 3 } },
@@ -111,7 +129,7 @@ export const EVENTS = [
     text: { ko: `직원 식당 건의함에 "단백질 출처 공개" 요청이 쌓임. 답변은 "영양가 있음"임.`, en: `The canteen suggestion box fills with requests to name the protein. Official reply: "Nutritious."` },
     outcomes: [{ p: 100, effects: { health: 1, mind: 1 } }] },
   { id: 'common.leave_balance', kind: 'minor', roles: STAFF, weight: 10, once: false, sources: [],
-    text: { ko: `연차 잔여 41일로 확인됨. 소멸 기한은 없고, 소진한 선례도 없음.`, en: `41 days of leave remaining. No expiry date. No precedent for using any.` },
+    text: { ko: `연차 잔여 41일로 확인됨. 소멸 기한은 없고, 잔여 연차를 전부 소진한 선례는 없음.`, en: `41 days of leave remaining. No expiry date. No precedent for anyone using all of it.` },
     outcomes: [{ p: 100, effects: { mind: -1, health: 1 } }] },
   { id: 'common.comms_check', kind: 'minor', roles: STAFF, weight: 10, once: false, sources: [],
     text: { ko: `정기 통신 점검의 "이상 없음" 응답 시각이 요청 시각보다 빠름. 이상 없음으로 처리됨.`, en: `Routine comms check: the "all clear" reply is timestamped before the request. Logged as all clear.` },
@@ -128,6 +146,10 @@ export const EVENTS = [
   { id: 'common.silent_coffee', kind: 'minor', roles: STAFF, when: { stats: { mind: { max: 40 } } }, weight: 15, once: false, sources: [],
     text: { ko: `동료가 말없이 커피를 건네고 사라짐. 컵에는 "힘내세요"라고 적혀 있음.`, en: `A colleague hands over a coffee without a word and leaves. The cup says "Hang in there."` },
     outcomes: [{ p: 100, effects: { mind: 5 } }] },
+  // 정신이 한계에 가까우면 작은 위안으로는 버티기 어렵다는 기록을 남긴다(수치는 그대로).
+  { id: 'common.no_rest', kind: 'minor', roles: ['dclass', ...STAFF, 'o5'], when: { stats: { mind: { max: 15 } } }, weight: 30, once: false, sources: [],
+    text: { ko: `잠을 자도 피로가 풀리지 않음. 같은 줄을 세 번 읽고서야 다음 줄로 넘어감.`, en: `Sleep no longer clears the fatigue. The same line takes three readings before the next one.` },
+    outcomes: [{ p: 100 }] },
   // 심리 평가에서 의도를 되물어 연기된 뒤의 후속. 시점은 못 박지 않는다.
   { id: 'common.psych_rescheduled', kind: 'minor', roles: STAFF, when: { flags: ['common.psych_postponed'] }, weight: 40, once: false, sources: [],
     text: { ko: `연기됐던 심리 평가가 열림. 평가관이 지난번에 설명한 의도를 한 장으로 요약해 옴.`, en: `The postponed psych evaluation takes place. The assessor brings a one-page summary of last time's explanation.` },
@@ -175,18 +197,15 @@ export const EVENTS = [
       { id: 'hand_off', label: { ko: `재고 담당에게 넘긴다`, en: `Hand it to the stock officer` }, outcomes: [
         { p: 100, text: { ko: `담당자가 맡아 처리함. 보고서에서 이름이 빠지고 부담도 빠짐.`, en: `The stock officer takes over. {name} drops off the report, and so does the burden.` }, effects: { mind: 5 } } ] },
     ] },
-  { id: 'common.leave_request', kind: 'major', roles: STAFF, weight: 10, once: false, sources: [],
+  { id: 'common.leave_request', kind: 'major', roles: STAFF, when: { notFlags: ['common.leave_taken'] }, weight: 10, once: false, sources: [],
     title: { ko: `휴가 신청`, en: `Leave Request` },
     text: { ko: `닷새짜리 휴가 신청서가 몇 년 만에 결재 단계에 올라옴. 결재자가 "정말 쓰실 건가요?"라고 되물음.`, en: `A five-day leave request, the first in years, reaches the approver. The approver asks, "Do you actually intend to take it?"` },
-    choices: [
-      { id: 'take', label: { ko: `휴가를 간다`, en: `Take the leave` }, outcomes: [
-        { p: 80, text: { ko: `닷새 동안 기지 밖 공기를 마심. 복귀하니 책상에 서류가 열 장 늘었음.`, en: `Five days of outside air. Ten new documents on the desk on return.` }, effects: { health: 12, mind: 15 } },
-        { p: 20, text: { ko: `휴가 중 호출이 두 번 옴. 휴가는 "부분 사용"으로 기록됨.`, en: `Called back twice mid-leave. Recorded as "partially used."` }, effects: { health: 5, mind: 5 } } ] },
-      { id: 'cancel', label: { ko: `취소하고 근무한다`, en: `Cancel and stay on shift` }, outcomes: [
-        { p: 100, text: { ko: `신청서는 반려 처리됨. 결재자가 어쩐지 안도한 표정임.`, en: `Request withdrawn. The approver looks oddly relieved.` }, effects: { trust: 5, mind: -5 } } ] },
-      { id: 'two_days', label: { ko: `이틀만 쓴다`, en: `Take two days only` }, outcomes: [
-        { p: 100, text: { ko: `이틀간 늦잠과 산책. 신청서는 "축소 승인"이라는 새 양식으로 처리됨.`, en: `Two days of sleeping in and walking. Processed on a new form: "approved, reduced."` }, effects: { health: 6, mind: 8 } } ] },
-    ] },
+    choices: leaveChoices() },
+  // 한 번 휴가를 다녀오면 "몇 년 만에"가 맞지 않으므로 다음 신청서는 이 글로 나온다(같은 선택지).
+  { id: 'common.leave_request_again', kind: 'major', roles: STAFF, when: { flags: ['common.leave_taken'] }, weight: 10, once: false, sources: [],
+    title: { ko: `다시 낸 휴가 신청`, en: `Leave Request, Again` },
+    text: { ko: `닷새짜리 휴가 신청서가 다시 결재 단계에 올라옴. 결재자가 지난번 휴가 기록부터 찾아본 뒤 "이번에도 쓰실 건가요?"라고 되물음.`, en: `Another five-day leave request reaches the approver, who looks up the last one before asking, "Do you intend to take this one too?"` },
+    choices: leaveChoices() },
   { id: 'common.cover_story', kind: 'major', roles: STAFF, when: { notFlags: ['common.family_called'] }, weight: 10, once: false, sources: [],
     title: { ko: `가족에게 둘러대기`, en: `The Cover Story` },
     text: { ko: `가족이 전화로 "무슨 일을 하는지 한 번만이라도 말해 달라"고 함. 위장 신분 안내서에 이 상황의 예시 문장이 있음.`, en: `A relative asks on the phone what the job actually is, just once. The cover-story manual has a sample sentence for exactly this.` },
