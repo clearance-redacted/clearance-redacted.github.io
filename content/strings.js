@@ -125,6 +125,7 @@ export const STRINGS = {
   'play.toDossier': { ko: '인사 기록 열기', en: 'Open personnel file' },
   'play.clearanceUp': { ko: '보안 등급 {n}등급으로 상향.', en: 'Clearance raised to Level {n}.' },
   'play.clearanceDown': { ko: '보안 등급 {n}등급으로 하향.', en: 'Clearance lowered to Level {n}.' },
+  'play.archiveFailed': { ko: '이 기록을 보관소에 저장하지 못했음. 브라우저 저장 공간이 가득 찼을 수 있음.', en: "This file could not be saved to the archive. The browser's storage may be full." },
   'play.source': { ko: '출처: {list}', en: 'Source: {list}' },
   'play.leaveConfirm': { ko: '최근 진행을 이 브라우저에 저장하지 못함. 나가면 그 부분은 남지 않음. 표지로 돌아갈까?', en: 'Recent progress could not be saved in this browser and will not be kept. Return to the cover?' },
   'play.leaveTaken': { ko: '다른 탭에서 시작하거나 이어 한 파일이 저장 칸을 쓰고 있어, 이 파일의 최근 진행은 저장되지 않았음. 표지로 돌아갈까?', en: 'Another tab started or resumed a file and now holds the save slot, so recent progress on this file was not saved. Return to the cover?' },

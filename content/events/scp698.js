@@ -92,7 +92,7 @@ export const EVENTS = [
       ko: '손상 기록 뒤 복원 담당이 수지로 틈을 메움. 담당이 "품질 보증과는 별개"라고 덧붙임.',
       en: 'After the damage entry, a conservator fills the gap with resin, "separate from any warranty."',
     },
-    outcomes: [{ p: 100, effects: { health: 4, mind: 1 } }],
+    outcomes: [{ p: 100, effects: { health: 4, mind: 1 }, clearFlags: ['injured'] }],
   },
   {
     id: 'scp698.reading_room', kind: 'minor', roles: ['scp'], when: { anomaly: ['scp-698'], clearance: { min: 2 } }, weight: 10, once: false, sources: ['scp-698'],
@@ -172,7 +172,7 @@ export const EVENTS = [
     choices: [
       { id: 'answer', label: { ko: '두께에 답한다', en: 'Answer on thickness' }, outcomes: [
         { p: 65, text: { ko: '두꺼운 쪽으로 포장함. 이후 이동 중에도 이 빠짐이 보고되지 않음.', en: 'It is packed with the thick one. No chipping is reported afterwards, even during transfers.' }, effects: { health: 8, trust: 6 } },
-        { p: 35, text: { ko: '직원이 얇은 쪽을 고집해 "참고하겠음"이라 말하고 그대로 포장함. 모서리에 잔금이 생김.', en: 'The staffer sticks with the thin one, says "noted," and packs it anyway. A hairline crack forms at the edge.' }, effects: { health: -8, trust: -1 } } ] },
+        { p: 35, text: { ko: '직원이 얇은 쪽을 고집해 "참고하겠음"이라 말하고 그대로 포장함. 모서리에 잔금이 생김.', en: 'The staffer sticks with the thin one, says "noted," and packs it anyway. A hairline crack forms at the edge.' }, effects: { health: -8, trust: -1 }, setFlags: ['injured'] } ] },
       { id: 'terms', label: { ko: '취급 주의 사항을 읊는다', en: 'Read out the handling notes' }, outcomes: [
         { p: 60, text: { ko: '직원이 주의 사항을 포장 상자 뚜껑에 옮겨 적음. 문장이 길어 뚜껑이 가득 참.', en: 'The staffer copies the notes onto the box lid. The sentences are long enough to fill it.' }, effects: { mind: 4, exposure: 2 } },
         { p: 40, text: { ko: '직원이 "분해하지 말 것" 대목에서 작업을 멈추고 상급자에게 보고함. 포장은 이튿날로 미뤄짐.', en: 'At the "do not disassemble" line the staffer stops and reports upward. Packing slips to the next day.' }, effects: { exposure: 3, trust: -1 } } ] },

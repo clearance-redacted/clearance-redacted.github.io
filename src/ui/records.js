@@ -50,9 +50,11 @@ function logDigest(state) {
 /**
  * 끝난 판을 보관소에 넣고 엔딩·역할 수집을 갱신한다. 같은 판을 두 번 넣지 않는다
  * (끝난 화면에서 언어를 바꾸면 다시 불린다). 같은 시드라도 선택이 달랐던 판은 다른 판이다.
+ * 보관소에 쓰지 못하면(저장 공간 부족·저장 차단) 수집 횟수도 올리지 않고 null을 돌려준다.
+ * 호출한 쪽은 진행 중인 판을 지우지 않아야 한다.
  * @param {RunState} state
  * @param {Date} [now]
- * @returns {ArchiveRecord}
+ * @returns {ArchiveRecord | null}
  */
 export function recordRun(state, now = new Date()) {
   if (!state.ended) throw new Error('끝나지 않은 판');
@@ -61,7 +63,7 @@ export function recordRun(state, now = new Date()) {
   const existing = list.find((r) => r.id === id);
   if (existing) return existing;
   const rec = { id, finishedAt: now.toISOString(), state };
-  save('archive', [rec, ...list].slice(0, ARCHIVE_LIMIT));
+  if (!save('archive', [rec, ...list].slice(0, ARCHIVE_LIMIT))) return null;
 
   const endings = loadEndings();
   const prev = endings[state.ended.code];
@@ -160,7 +162,7 @@ function isRunState(s, content) {
 /**
  * 저장된 진행 중인 판. 없거나 이 콘텐츠로 이어 갈 수 없으면 null(저장본은 지우지 않고 다음 새 판이 덮어쓴다).
  * 기다리던 큰 사건이 콘텐츠에서 사라졌으면 그 턴을 처음부터 다시 뽑게 되돌린다.
- * 이미 끝난 판이면 보관소에 넣고(같은 판은 두 번 들어가지 않음) 지운다.
+ * 이미 끝난 판이면 보관소에 넣고(같은 판은 두 번 들어가지 않음) 지운다. 보관소에 쓰지 못하면 지우지 않는다.
  * @param {Content} content
  * @returns {{ id: string, state: RunState, savedAt: string } | null}
  */
@@ -169,8 +171,7 @@ export function loadCurrent(content) {
   if (!isObj(raw) || raw.v !== 1 || !isRunState(raw.state, content)) return null;
   let state = /** @type {RunState} */ (raw.state);
   if (state.ended) {
-    recordRun(state);
-    clearCurrent();
+    if (recordRun(state)) clearCurrent();
     return null;
   }
   if (state.pending && !eventById(content, state.pending.eventId)) state = { ...state, pending: null, turn: Math.max(0, state.turn - 1) };

@@ -47,6 +47,18 @@ export function secondPerson(s) {
 export const EFFECT_LIMIT = { minor: 5, major: 40 };
 
 /**
+ * 문장에 적힌 SCP 번호 표기. 대소문자, 띄어 쓰기·붙여 쓰기, 여러 붙임표, 전각 문자를 모두 잡는다.
+ * found는 적힌 그대로가 아니라 NFKC로 정리한 꼴이고, title은 sources.js의 제목 꼴(SCP-번호)이다.
+ * 번호만 쓴 경우("914")나 설정만 빌린 묘사는 잡지 않는다.
+ * @param {string} s
+ * @returns {{ found: string, title: string }[]}
+ */
+export function scpMentions(s) {
+  const re = /(?<![a-z])scp[\s\p{Pd}\u2212_\u00ad\u200b]*(\d+)/giu;
+  return [...s.normalize('NFKC').matchAll(re)].map((m) => ({ found: m[0], title: `SCP-${m[1]}` }));
+}
+
+/**
  * 화면 텍스트 금지어. 참고작 이름, 유명 위키 캐릭터, 관심 단체·특정 부대 실명, HTML·링크.
  * @type {[RegExp, string][]}
  */
@@ -79,6 +91,40 @@ export function reaches(ev, roleId, anomaly = null) {
   if (ev.roles !== '*' && !(Array.isArray(ev.roles) && ev.roles.includes(/** @type {RoleId} */ (roleId)))) return false;
   if (anomaly && ev.when?.anomaly && !ev.when.anomaly.includes(anomaly)) return false;
   return true;
+}
+
+/**
+ * reaches에 더해 개체의 excludeEvents까지 본다.
+ * @param {Content} content
+ * @param {EventDef} ev
+ * @param {string} roleId
+ * @param {string | null} anomaly
+ */
+function reachesTarget(content, ev, roleId, anomaly) {
+  return reaches(ev, roleId, anomaly) && !content.anomalies.find((a) => a.id === anomaly)?.excludeEvents?.includes(ev.id);
+}
+
+/**
+ * 대상이 판을 시작할 때 갖거나 사건 결과로 얻을 수 있는 표시. 표시를 요구하는 사건의 결과는
+ * 그 표시를 얻을 수 있게 된 뒤에만 센다(다른 조건은 보지 않는다).
+ * @param {Content} content
+ * @param {string} roleId
+ * @param {string | null} anomaly
+ * @returns {Set<string>}
+ */
+function obtainableFlags(content, roleId, anomaly) {
+  const a = content.anomalies.find((x) => x.id === anomaly);
+  const start = a ? a.flags ?? [] : content.roles.find((r) => r.id === roleId)?.backgrounds.flatMap((b) => b.flags ?? []) ?? [];
+  const flags = new Set(start);
+  const mine = content.events.filter((e) => reachesTarget(content, e, roleId, anomaly));
+  for (let size = -1; size !== flags.size;) {
+    size = flags.size;
+    for (const ev of mine) {
+      if (!(ev.when?.flags ?? []).every((f) => flags.has(f))) continue;
+      for (const o of allOutcomes(ev)) for (const f of o.setFlags ?? []) flags.add(f);
+    }
+  }
+  return flags;
 }
 
 /**
@@ -160,8 +206,8 @@ export function validateContent(content, opts = {}) {
           if (!o.allowNames?.has(m[0])) err(`${where}.${lang}`, `금지어(${why}): "${m[0]}"`);
         }
       }
-      for (const m of s.matchAll(/SCP-\d+/g)) {
-        if (!o.allowSCP?.has(m[0])) err(`${where}.${lang}`, `"${m[0]}"는 이 사건의 sources에 등록된 문서가 아님`);
+      for (const m of scpMentions(s)) {
+        if (!o.allowSCP?.has(m.title)) err(`${where}.${lang}`, `"${m.found}"는 이 사건의 sources에 등록된 문서가 아님`);
       }
       const you = lang === 'en' && o.person !== false ? secondPerson(s) : null;
       if (you) err(`${where}.en`, `서술문에 2인칭 "${you}"(3인칭으로 쓰고, 대사는 따옴표 안에)`);
@@ -516,6 +562,18 @@ export function validateContent(content, opts = {}) {
   }
 
   if (only) return errs;
+
+  // 표시를 요구하는 사건은 그 사건이 닿는 대상 가운데 적어도 하나가 그 표시를 얻을 수 있어야 한다.
+  // 위의 "어딘가에서 세워지는지" 검사는 공용 표시를 늘 통과시키고 대상을 가리지 않는다.
+  const obtainable = targets(content).map((t) => ({ t, flags: obtainableFlags(content, t.roleId, t.anomaly) }));
+  for (const ev of content.events) {
+    const need = ev.when?.flags;
+    if (!Array.isArray(need) || need.length === 0 || !need.every((f) => flagsSet.has(f))) continue;
+    const mine = obtainable.filter(({ t }) => reachesTarget(content, ev, t.roleId, t.anomaly));
+    if (mine.length > 0 && !mine.some(({ flags }) => need.every((f) => flags.has(f)))) {
+      err(ev.id, `나오는 대상(${mine.map(({ t }) => t.key).join(', ')}) 가운데 표시 "${need.join(', ')}"를 얻을 수 있는 대상이 없음`);
+    }
+  }
 
   for (const r of content.roles) {
     if (r.anomalyShare === undefined) continue;

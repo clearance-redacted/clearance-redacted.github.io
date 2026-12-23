@@ -44,6 +44,8 @@ export function renderPlay(app, params) {
   /** 마지막 자동 저장 결과(저장되지 않았으면 나갈 때 묻는다) */
   /** @type {'saved' | 'taken' | 'failed'} */
   let saved = 'failed';
+  /** 끝난 판을 보관소에 넣지 못했는가(결말 카드에 알린다. 언어를 바꿔 다시 그리면 다시 시도한다) */
+  let archiveFailed = false;
   /** 이 판의 저장 번호. 언어를 바꿔 다시 그려도 같은 번호를 쓴다. */
   const saveId = (params.saveId ??= newSaveId());
 
@@ -179,6 +181,7 @@ export function renderPlay(app, params) {
           h('div', { class: 'label' }, t('play.ended')),
           h('h2', null, ending ? tr(ending.name, app.lang) : s.ended.code),
           h('p', null, endingSummary(s, content, app.lang)),
+          archiveFailed ? h('p', { class: 'archive-failed', 'data-testid': 'archive-failed' }, t('play.archiveFailed')) : null,
           h('div', { class: 'btn-row' }, h('button', { class: 'btn primary', type: 'button', 'data-testid': 'to-dossier', onclick: () => app.go({ name: 'dossier', state: s, from: 'play' }) }, t('play.toDossier'))),
         ),
       );
@@ -330,8 +333,10 @@ export function renderPlay(app, params) {
   function onEnded() {
     stop();
     try {
-      recordRun(params.run);
-      clearCurrent(saveId); // 다른 탭이 새로 저장한 판은 남긴다
+      // 보관소에 못 넣었으면(저장 공간 부족 등) 진행 저장본을 남기고 결말 카드에 알린다. 잠깐 떴다 사라지는 알림은
+      // 두 문장을 읽기에 짧고 카드의 단추를 가린다.
+      archiveFailed = !recordRun(params.run);
+      if (!archiveFailed) clearCurrent(saveId); // 다른 탭이 새로 저장한 판은 남긴다
     } catch {
       /* 저장 실패는 게임 진행을 막지 않는다 */
     }
