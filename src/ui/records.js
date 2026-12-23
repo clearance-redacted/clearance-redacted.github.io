@@ -2,6 +2,7 @@
 // 진행 중인 판도 한 칸에 저장해 표지에서 이어 한다(난수는 턴마다 시드에서 다시 만들므로 상태만 있으면 된다).
 import { load, save, remove, ARCHIVE_LIMIT } from './storage.js';
 import { eventById } from '../engine/turn.js';
+import { hashSeed } from '../engine/rng.js';
 
 /** @typedef {import('../engine/types.js').RunState} RunState */
 /** @typedef {import('../engine/types.js').Content} Content */
@@ -33,14 +34,29 @@ export function loadRoles() {
 }
 
 /**
- * 끝난 판을 보관소에 넣고 엔딩·역할 수집을 갱신한다. 같은 판을 두 번 넣지 않는다.
+ * 판의 기록(어느 턴에 어떤 사건이 나와 무엇을 골랐고 어떤 결과가 났는가)을 짧은 글자로 줄인다.
+ * 같은 시드를 다른 선택으로 다시 플레이하면 턴 수와 결말이 같아도 값이 달라진다.
+ * 자동 선택 표시(auto)는 넣지 않는다: 같은 선택이면 손으로 골랐든 자동으로 골랐든 같은 판이다.
+ * 손상된 기록 줄이 섞여 있어도 오류를 내지 않는다(표지가 저장본을 읽다가 여기를 지난다).
+ * @param {RunState} state
+ */
+function logDigest(state) {
+  /** @type {any[]} */
+  const log = Array.isArray(state.log) ? state.log : [];
+  const lines = log.map((e) => (e && typeof e === 'object' ? `${e.turn},${e.eventId},${e.choiceId ?? ''},${e.outcome}` : '?'));
+  return hashSeed(lines.join(';')).toString(36);
+}
+
+/**
+ * 끝난 판을 보관소에 넣고 엔딩·역할 수집을 갱신한다. 같은 판을 두 번 넣지 않는다
+ * (끝난 화면에서 언어를 바꾸면 다시 불린다). 같은 시드라도 선택이 달랐던 판은 다른 판이다.
  * @param {RunState} state
  * @param {Date} [now]
  * @returns {ArchiveRecord}
  */
 export function recordRun(state, now = new Date()) {
   if (!state.ended) throw new Error('끝나지 않은 판');
-  const id = `${state.seed}:${state.roleId}:${state.turn}:${state.ended.code}:${state.log.length}${state.char.anomaly ? `:${state.char.anomaly}` : ''}`;
+  const id = `${state.seed}:${state.roleId}:${state.turn}:${state.ended.code}:${state.log.length}${state.char.anomaly ? `:${state.char.anomaly}` : ''}:${logDigest(state)}`;
   const list = loadArchive();
   const existing = list.find((r) => r.id === id);
   if (existing) return existing;

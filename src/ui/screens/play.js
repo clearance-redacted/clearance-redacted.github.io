@@ -274,31 +274,41 @@ export function renderPlay(app, params) {
     ticker = null;
   }
 
+  // 조작부는 화면을 열 때 한 번만 만들고, 턴이 넘어갈 때는 글자와 disabled만 바꾼다.
+  // 매 턴 새로 만들면 누르는 사이에 단추가 바뀌어 클릭이 무시되고, 키보드 초점과 펼친 속도 목록이 사라진다.
+  const toggleBtn = /** @type {HTMLButtonElement} */ (
+    h('button', { class: 'btn small', type: 'button', 'data-testid': 'toggle-play', onclick: () => { playing = !playing; renderControls(); renderCard(); reschedule(); } })
+  );
+  const nextBtn = /** @type {HTMLButtonElement} */ (
+    h('button', { class: 'btn small', type: 'button', 'data-testid': 'next', onclick: () => { lastMajor = null; advance(); } }, t('play.next'))
+  );
+  controls.append(
+    h('div', { class: 'btn-row' }, toggleBtn, nextBtn),
+    h(
+      'div',
+      { class: 'btn-row' },
+      h(
+        'label',
+        null,
+        t('play.speed'),
+        ' ',
+        h(
+          'select',
+          { 'aria-label': t('play.speed'), 'data-testid': 'speed', onchange: (/** @type {Event} */ e) => { app.saveSettings({ speed: /** @type {any} */ (/** @type {HTMLSelectElement} */ (e.target).value) }); reschedule(); } },
+          /** @type {const} */ (['slow', 'normal', 'fast']).map((k) => h('option', { value: k, selected: app.settings.speed === k }, t(`speed.${k}`))),
+        ),
+      ),
+      h('label', null, h('input', { type: 'checkbox', 'data-testid': 'auto-choose', checked: app.settings.autoChoose, onchange: (/** @type {Event} */ e) => { app.saveSettings({ autoChoose: /** @type {HTMLInputElement} */ (e.target).checked }); reschedule(); } }), ' ', t('play.autoChoose')),
+    ),
+  );
+
   function renderControls() {
-    clear(controls);
     const s = params.run;
     const done = !!s.ended;
-    const speedSel = /** @type {HTMLSelectElement} */ (
-      h(
-        'select',
-        { 'aria-label': t('play.speed'), 'data-testid': 'speed', onchange: (/** @type {Event} */ e) => { app.saveSettings({ speed: /** @type {any} */ (/** @type {HTMLSelectElement} */ (e.target).value) }); reschedule(); } },
-        /** @type {const} */ (['slow', 'normal', 'fast']).map((k) => h('option', { value: k, selected: app.settings.speed === k }, t(`speed.${k}`))),
-      )
-    );
-    controls.append(
-      h(
-        'div',
-        { class: 'btn-row' },
-        h('button', { class: 'btn small', type: 'button', 'data-testid': 'toggle-play', disabled: done, onclick: () => { playing = !playing; renderControls(); renderCard(); reschedule(); } }, playing ? `❚❚ ${t('play.pause')}` : `▶ ${t('play.play')}`),
-        h('button', { class: 'btn small', type: 'button', 'data-testid': 'next', disabled: done || playing || !!s.pending, onclick: () => { lastMajor = null; advance(); } }, t('play.next')),
-      ),
-      h(
-        'div',
-        { class: 'btn-row' },
-        h('label', null, t('play.speed'), ' ', speedSel),
-        h('label', null, h('input', { type: 'checkbox', 'data-testid': 'auto-choose', checked: app.settings.autoChoose, onchange: (/** @type {Event} */ e) => { app.saveSettings({ autoChoose: /** @type {HTMLInputElement} */ (e.target).checked }); reschedule(); } }), ' ', t('play.autoChoose')),
-      ),
-    );
+    const label = playing ? `❚❚ ${t('play.pause')}` : `▶ ${t('play.play')}`;
+    if (toggleBtn.textContent !== label) toggleBtn.textContent = label;
+    toggleBtn.disabled = done;
+    nextBtn.disabled = done || playing || !!s.pending;
   }
 
   function renderAll() {
@@ -326,6 +336,17 @@ export function renderPlay(app, params) {
       /* 저장 실패는 게임 진행을 막지 않는다 */
     }
     renderAll();
+    reveal(); // 결말 카드가 화면 아래(조작 줄 뒤)에 숨지 않게
+  }
+
+  /**
+   * 방금 바뀐 곳을 화면 안으로 들인다: 카드(큰 사건·결과·결말)가 떠 있으면 카드를, 아니면 마지막 기록 줄을.
+   * 조작 줄이 늘 화면 아래에 붙어 있으므로 카드의 단추가 그 뒤에 가리지 않게 한다(여유는 CSS scroll-margin-bottom).
+   */
+  function reveal() {
+    const s = params.run;
+    const target = s.pending || s.ended || lastMajor ? cardBox : log.lastElementChild;
+    if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'nearest' });
   }
 
   function advance() {
@@ -406,9 +427,7 @@ export function renderPlay(app, params) {
       lastMajor = null;
       renderCard();
     }
-    const last = log.lastElementChild;
-    if (last && typeof last.scrollIntoView === 'function' && s.pending == null) last.scrollIntoView({ block: 'nearest' });
-    if (s.pending && typeof cardBox.scrollIntoView === 'function') cardBox.scrollIntoView({ block: 'nearest' });
+    reveal();
     schedule();
   }
 

@@ -50,7 +50,7 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--accent-2); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.app { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
+.app { --pad-top: 16px; --pad-bottom: 64px; max-width: 760px; margin: 0 auto; padding: var(--pad-top) 16px var(--pad-bottom); }
 
 /* 머리글 */
 .topbar {
@@ -157,6 +157,19 @@ a { color: var(--accent-2); }
 .facts dd { margin: 0; }
 
 /* 플레이 화면 */
+/* 조작 줄은 판을 여는 동안 늘 같은 자리(화면 아래)에 둔다. 기록 아래에 붙여 두면 화면이 찰 때까지 기록이 한 줄 늘 때마다,
+   그 뒤에도 카드가 뜨고 사라질 때마다 조작 줄이 움직여, 누르는 사이에 단추가 달아나 클릭이 무시된다.
+   그래서 화면 높이를 채우고(.controls의 margin-top: auto), 페이지 아래 여백은 조작 줄이 대신 갖는다
+   (제자리 위치와 화면 아래에 붙은 위치가 같아진다). */
+.play {
+  --bar-gap: var(--pad-bottom); /* 조작 줄 단추 아래 여백 */
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - var(--pad-top));
+  min-height: calc(100dvh - var(--pad-top));
+  margin-bottom: calc(-1 * var(--pad-bottom));
+}
+/* 낮은 화면(작은 휴대폰, 가로로 눕힌 화면)에서는 그 여백을 줄여 카드가 보일 자리를 남긴다 */
+@media (max-height: 700px) { .play { --bar-gap: 12px; } }
 .status {
   position: sticky; top: 0; z-index: 5; background: var(--paper);
   border-bottom: 1px solid var(--line); padding: 8px 0 10px; margin-bottom: 8px;
@@ -197,10 +210,10 @@ a { color: var(--accent-2); }
 .picked-mark { margin-left: auto; padding-left: 10px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .auto-badge { display: inline-block; margin: 2px 0 6px; padding: 1px 8px; border: 2px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; transform: rotate(-2deg); }
 
-.controls { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.controls { position: sticky; bottom: 0; margin-top: auto; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + var(--bar-gap)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .controls label { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-/* 하단에 붙은 조작 줄에 가리지 않게 스크롤할 때 여유를 둔다 */
-.card-box, .log li { scroll-margin-bottom: 140px; }
+/* 하단에 붙은 조작 줄에 가리지 않게 스크롤할 때 여유를 둔다(조작 줄 높이: 한 줄 53px, 두 줄 82px에 아래 여백을 더한 값) */
+.card-box, .log li { scroll-margin-bottom: calc(86px + var(--bar-gap)); }
 
 /* 인사 기록(엔딩) */
 .dossier { background: var(--paper-2); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px 20px; position: relative; }
